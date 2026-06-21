@@ -1,0 +1,17 @@
+{
+  "name": "@hizollo/hz6ann-geo",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "deploy": "node deploy/deploy.js",
+    "clear": "node deploy/clear.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "croner": "^10.0.1",
+    "discord.js": "^14.26.4",
+    "prisma": "^7.8.0"
+  }
+}

@@ -1,0 +1,82 @@
+const { Client, Collection, EmbedBuilder, MessageFlags, GatewayIntentBits } = require('discord.js')
+const { readdirSync } = require('fs')
+const { PrismaClient } = require('./generated/prisma/client.js')
+const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
+require('dotenv').config()
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.MessageContent
+  ],
+  allowedMentions: { parse: ['users'] }
+})
+
+const adapter = new PrismaBetterSqlite3({
+  url: process.env.DATABASE_URL ?? "file:./dev.db",
+})
+client.db = new PrismaClient({
+  adapter: adapter,
+  log: ['query', 'info', 'warn', 'error'],
+  errorFormat: 'pretty',
+})
+
+client.commands = new Collection()
+// client.broadcast = require('./utils/broadcast.js')
+
+function loadCommands(manager, dir = './commands') {
+  const commandFiles = readdirSync(dir).filter(file => file.endsWith('.js'))
+
+  for (const file of commandFiles) {
+    const command = require(`${dir}/${file}`)
+    manager.set(command.name, command)
+  }
+}
+
+loadCommands(client.commands)
+
+client.on('clientReady', async () => {
+  console.log(`${client.user.tag} 已登入！`)
+})
+
+client.on('interactionCreate', interaction => {
+  if (interaction.isCommand()) return commandHandler(interaction)
+  if (interaction.isButton()) return buttonHandler(interaction)
+})
+
+function commandHandler(interaction) {
+  const { commandName } = interaction
+  const command = client.commands.get(commandName)
+
+  if (!command) interaction.reply({
+    content: '找不到指令',
+    flags: MessageFlags.Ephemeral
+  })
+
+  if (command.devOnly && interaction.guild.id !== process.env.DEV_GUILD_ID) {
+    const errorEmbed = new EmbedBuilder()
+      .setDescription('這裡無法使用這個指令。')
+      .setColor(0xff0000)
+
+    return interaction.reply({
+      embeds: [errorEmbed],
+      flags: MessageFlags.Ephemeral
+    })
+  }
+
+  command.execute(interaction)
+    .catch(onError)
+}
+
+function buttonHandler(interaction) {}
+
+function onError(err) {
+  console.error(err)
+}
+
+client.on('error', onError)
+process.on('uncaughtException', onError)
+
+client.login(process.env.TOKEN)
