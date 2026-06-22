@@ -52,13 +52,22 @@ const SHOP_ITEMS = {
       questPowerOffset: 0.02
     }
   },
-  MASSAGE: {
-    id: 'MASSAGE',
-    name: '按摩療程',
+  MAID_CAFE: {
+    id: 'MAID_CAFE',
+    name: '去女僕店',
     category: ITEM_CATEGORIES.relaxation,
     price: 1500,
     effects: {
       fatigueDelta: -25
+    }
+  }, 
+  HOST_CLUB: {
+    id: 'HOST_CLUB',
+    name: '去牛郎店',
+    category: ITEM_CATEGORIES.relaxation,
+    price: 3500,
+    effects: {
+      fatigueDelta: -50
     }
   }
 }

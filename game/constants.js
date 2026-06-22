@@ -15,7 +15,7 @@ const SPECIAL_SKILL_IDS = {
 const SPECIAL_SKILLS = {
   [SPECIAL_SKILL_IDS.event]: {
     id: SPECIAL_SKILL_IDS.event,
-    name: '活動',
+    name: '特殊活動日',
     cost: 5000,
     poolField: 'eventSkillPool',
     attractionAdd: 0.3,
@@ -24,7 +24,7 @@ const SPECIAL_SKILLS = {
   },
   [SPECIAL_SKILL_IDS.newMenu]: {
     id: SPECIAL_SKILL_IDS.newMenu,
-    name: '新菜單',
+    name: '推出新菜單',
     cost: 7500,
     poolField: 'menuSkillPool',
     attractionAdd: 0,
@@ -33,7 +33,7 @@ const SPECIAL_SKILLS = {
   },
   [SPECIAL_SKILL_IDS.newUniform]: {
     id: SPECIAL_SKILL_IDS.newUniform,
-    name: '新制服',
+    name: '推出新制服',
     cost: 10000,
     poolField: 'uniformSkillPool',
     attractionAdd: 1,
