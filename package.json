@@ -10,6 +10,7 @@
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "big.js": "^7.0.1",
     "croner": "^10.0.1",
     "discord.js": "^14.26.4",
     "prisma": "^7.8.0"

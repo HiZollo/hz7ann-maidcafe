@@ -1,0 +1,80 @@
+const DEFAULT_SHOPS = [
+  { id: 1, name: '赤淚喫茶' },
+  { id: 2, name: '朦月女僕咖啡廳' },
+  { id: 3, name: '栞 Cafe&Bar' },
+  { id: 4, name: '可愛仙女女僕咖啡館' }
+]
+
+const SPECIAL_SKILL_IDS = {
+  none: 'NONE',
+  event: 'EVENT',
+  newMenu: 'NEW_MENU',
+  newUniform: 'NEW_UNIFORM'
+}
+
+const SPECIAL_SKILLS = {
+  [SPECIAL_SKILL_IDS.event]: {
+    id: SPECIAL_SKILL_IDS.event,
+    name: '活動',
+    cost: 5000,
+    poolField: 'eventSkillPool',
+    attractionAdd: 0.3,
+    utilityMultiplier: 1,
+    priceMultiplier: 1.5
+  },
+  [SPECIAL_SKILL_IDS.newMenu]: {
+    id: SPECIAL_SKILL_IDS.newMenu,
+    name: '新菜單',
+    cost: 7500,
+    poolField: 'menuSkillPool',
+    attractionAdd: 0,
+    utilityMultiplier: 0.8,
+    priceMultiplier: 2
+  },
+  [SPECIAL_SKILL_IDS.newUniform]: {
+    id: SPECIAL_SKILL_IDS.newUniform,
+    name: '新制服',
+    cost: 10000,
+    poolField: 'uniformSkillPool',
+    attractionAdd: 1,
+    utilityMultiplier: 0.5,
+    priceMultiplier: 2
+  }
+}
+
+const GAME_CONSTANTS = {
+  timeZone: 'Asia/Taipei',
+  currency: 'HZC',
+  averageSpend: 100,
+  transferCost: 1250,
+  hospitalCost: 114514,
+  hospitalDays: 3,
+  baseCheckInPower: 1,
+  baseQuestPower: 0.1,
+  rewardPools: {
+    attractionDivisor: 50000,
+    utilityDivisor: 300,
+    depreciation: 0.05
+  },
+  fatigue: {
+    warningThreshold: 75,
+    criticalThreshold: 100,
+    workMultiplier: 5,
+    noWorkRecovery: 25
+  },
+  settlement: {
+    kappa: 5,
+    sigma: 2,
+    steps: 100
+  },
+  configDefaults: {
+    id: 1,
+    k: 5,
+    alpha: 0.5,
+    beta: 2,
+    cTotal: 300,
+    transferBanned: false
+  }
+}
+
+module.exports = { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS }

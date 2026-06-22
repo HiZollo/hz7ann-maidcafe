@@ -6,3 +6,131 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
+model Player {
+  id                String             @id
+  username          String
+  hzcBalance        Int                @default(0)
+  fatigue           Float              @default(0)
+  basePowerOffset   Float              @default(0)
+  questPowerOffset  Float              @default(0)
+  hospitalizedUntil DateTime?
+  lastCheckIn       DateTime?
+  shopId            Int
+  shop              Shop               @relation("CurrentShopPlayers", fields: [shopId], references: [id])
+  dailyStates       PlayerDailyState[]
+  snapshots         PlayerSnapshot[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+}
+
+model Shop {
+  id                   Int                @id
+  name                 String             @unique
+  attractionRewardPool Int                @default(0)
+  utilityRewardPool    Int                @default(0)
+  eventSkillPool       Int                @default(0)
+  menuSkillPool        Int                @default(0)
+  uniformSkillPool     Int                @default(0)
+  activeSpecialSkill   String             @default("NONE")
+  attraction           Float              @default(1)
+  utility              Float              @default(1)
+  averageSpend         Float              @default(100)
+  players              Player[]           @relation("CurrentShopPlayers")
+  dailyStates          PlayerDailyState[] @relation("DailyStateShop")
+  snapshots            ShopSnapshot[]
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+}
+
+model PlayerDailyState {
+  id                String                 @id @default(cuid())
+  dateKey           String
+  playerId          String
+  player            Player                 @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  shopId            Int
+  shop              Shop                   @relation("DailyStateShop", fields: [shopId], references: [id])
+  checkedIn         Boolean                @default(false)
+  settled           Boolean                @default(false)
+  basePower         Float                  @default(0)
+  powerMultiplier   Float                  @default(1)
+  ignoresFatigue    Boolean                @default(false)
+  fatigueMultiplier Float                  @default(1)
+  energyDrinkUsed   String?
+  relaxationUsed    String?
+  quests            DailyQuestAssignment[]
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+
+  @@unique([playerId, dateKey])
+  @@index([dateKey, shopId])
+}
+
+model DailyQuestAssignment {
+  id          String           @id @default(cuid())
+  stateId     String
+  state       PlayerDailyState @relation(fields: [stateId], references: [id], onDelete: Cascade)
+  questId     String
+  completed   Boolean          @default(false)
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+
+  @@unique([stateId, questId])
+}
+
+model ShopSnapshot {
+  id                 String           @id @default(cuid())
+  dateKey            String
+  shopId             Int
+  shop               Shop             @relation(fields: [shopId], references: [id])
+  playerCount        Int
+  totalRawPower      Float
+  totalActualPower   Float
+  marketShare        Float
+  efficiency         Float
+  expectedCustomers  Float
+  actualCustomers    Float
+  revenue            Int
+  averageSpend       Float
+  attractionApplied  Float
+  utilityApplied     Float
+  gammaPrime         Float
+  kEffective         Float
+  activeSpecialSkill String           @default("NONE")
+  players            PlayerSnapshot[]
+  createdAt          DateTime         @default(now())
+
+  @@unique([shopId, dateKey])
+  @@index([dateKey])
+}
+
+model PlayerSnapshot {
+  id             String       @id @default(cuid())
+  dateKey        String
+  playerId       String
+  player         Player       @relation(fields: [playerId], references: [id])
+  shopSnapshotId String
+  shopSnapshot   ShopSnapshot @relation(fields: [shopSnapshotId], references: [id], onDelete: Cascade)
+  shopId         Int
+  rawPower       Float
+  actualPower    Float
+  fatigueBefore  Float
+  fatigueAdded   Float
+  fatigueAfter   Float
+  salary         Int
+  hospitalized   Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@unique([playerId, dateKey])
+  @@index([dateKey, shopId])
+}
+
+model SystemConfig {
+  id             Int      @id @default(1)
+  k              Float    @default(5)
+  alpha          Float    @default(0.5)
+  beta           Float    @default(2)
+  cTotal         Float    @default(300) @map("C_total")
+  transferBanned Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+}
