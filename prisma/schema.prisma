@@ -8,39 +8,55 @@ datasource db {
 }
 
 model Player {
-  id                String             @id
+  id                String                  @id
   username          String
-  hzcBalance        Int                @default(0)
-  fatigue           Float              @default(0)
-  basePowerOffset   Float              @default(0)
-  questPowerOffset  Float              @default(0)
+  hzcBalance        Int                     @default(0)
+  fatigue           Float                   @default(0)
+  basePowerOffset   Float                   @default(0)
+  questPowerOffset  Float                   @default(0)
   hospitalizedUntil DateTime?
   lastCheckIn       DateTime?
   shopId            Int
-  shop              Shop               @relation("CurrentShopPlayers", fields: [shopId], references: [id])
+  shop              Shop                    @relation("CurrentShopPlayers", fields: [shopId], references: [id])
   dailyStates       PlayerDailyState[]
   snapshots         PlayerSnapshot[]
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  affiliations      PlayerShopAffiliation[]
 }
 
 model Shop {
-  id                   Int                @id
-  name                 String             @unique
-  attractionRewardPool Int                @default(0)
-  utilityRewardPool    Int                @default(0)
-  eventSkillPool       Int                @default(0)
-  menuSkillPool        Int                @default(0)
-  uniformSkillPool     Int                @default(0)
-  activeSpecialSkill   String             @default("NONE")
-  attraction           Float              @default(1)
-  utility              Float              @default(1)
-  averageSpend         Float              @default(100)
-  players              Player[]           @relation("CurrentShopPlayers")
-  dailyStates          PlayerDailyState[] @relation("DailyStateShop")
+  id                   Int                     @id
+  name                 String                  @unique
+  attractionRewardPool Int                     @default(0)
+  utilityRewardPool    Int                     @default(0)
+  eventSkillPool       Int                     @default(0)
+  menuSkillPool        Int                     @default(0)
+  uniformSkillPool     Int                     @default(0)
+  activeSpecialSkill   String                  @default("NONE")
+  attraction           Float                   @default(1)
+  utility              Float                   @default(1)
+  averageSpend         Float                   @default(100)
+  players              Player[]                @relation("CurrentShopPlayers")
+  dailyStates          PlayerDailyState[]      @relation("DailyStateShop")
   snapshots            ShopSnapshot[]
-  createdAt            DateTime           @default(now())
-  updatedAt            DateTime           @updatedAt
+  affiliations         PlayerShopAffiliation[]
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+}
+
+model PlayerShopAffiliation {
+  id           String   @id @default(cuid())
+  playerId     String
+  player       Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  shopId       Int
+  shop         Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  startDateKey String
+  endDateKey   String?
+  createdAt    DateTime @default(now())
+
+  @@index([shopId, startDateKey, endDateKey]) // 極其重要的複合索引
+  @@index([playerId])
 }
 
 model PlayerDailyState {

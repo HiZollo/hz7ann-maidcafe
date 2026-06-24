@@ -83,6 +83,10 @@ class MaidCafeGM {
     return this.shops.contributeSpecialSkill(input)
   }
 
+  getRosterOnDate(input) {
+    return this.shops.getRosterOnDate(input)
+  }
+
   listItems() {
     return this.store.listItems()
   }

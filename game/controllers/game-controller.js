@@ -65,6 +65,10 @@ class GameController {
     return this.respond(() => this.gm.contributeSpecialSkill(payload))
   }
 
+  getRosterOnDate(payload) {
+    return this.respond(() => this.gm.getRosterOnDate(payload))
+  }
+
   listItems() {
     return this.respond(() => this.gm.listItems())
   }

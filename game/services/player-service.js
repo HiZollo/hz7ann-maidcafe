@@ -2,7 +2,7 @@ const Big = require('big.js')
 const { GAME_CONSTANTS } = require('../constants')
 const { ValidationError } = require('../errors')
 const { pickDailyQuests, getQuest } = require('../catalog/quests')
-const { getTaipeiDateKey, toDate } = require('../time')
+const { getTaipeiDateKey, getPreviousTaipeiDateKey, toDate } = require('../time')
 const {
   assertEnoughBalance,
   assertIntegerAmount,
@@ -27,6 +27,8 @@ class PlayerService {
     if (!input.username) throw new ValidationError('玩家名稱為必填。')
     if (!Number.isInteger(input.shopId)) throw new ValidationError('shopId 必須是整數。')
 
+    const now = toDate(input.now)
+    const dateKey = input.dateKey ?? getTaipeiDateKey(now)
     const startingBalance = input.startingBalance ?? 0
 
     if (!Number.isInteger(startingBalance) || startingBalance < 0) {
@@ -51,7 +53,7 @@ class PlayerService {
         })
       }
 
-      return transaction.player.create({
+      const newPlayer = await transaction.player.create({
         data: {
           id: input.id,
           username: input.username,
@@ -59,6 +61,17 @@ class PlayerService {
           shopId: input.shopId
         }
       })
+
+      await transaction.playerShopAffiliation.create({
+        data: {
+          playerId: newPlayer.id,
+          shopId: input.shopId,
+          startDateKey: dateKey,
+          endDateKey: null
+        }
+      })
+
+      return newPlayer
     })
   }
 
@@ -255,6 +268,7 @@ class PlayerService {
   async transferShop(input) {
     const now = toDate(input.now)
     const dateKey = input.dateKey ?? getTaipeiDateKey(now)
+    const yesterdayDateKey = getPreviousTaipeiDateKey(now)
     const config = await this.configService.getConfig()
 
     if (config.transferBanned) {
@@ -298,6 +312,42 @@ class PlayerService {
         },
         include: { shop: true }
       })
+
+      const currentActive = await transaction.playerShopAffiliation.findFirst({
+        where: { playerId: player.id, endDateKey: null }
+      })
+
+      if (currentActive) {
+        if (currentActive.startDateKey === dateKey) {
+          await transaction.playerShopAffiliation.update({
+            where: { id: currentActive.id },
+            data: { shopId: input.targetShopId }
+          })
+        } else {
+          await transaction.playerShopAffiliation.update({
+            where: { id: currentActive.id },
+            data: { endDateKey: yesterdayDateKey }
+          })
+
+          await transaction.playerShopAffiliation.create({
+            data: {
+              playerId: player.id,
+              shopId: input.targetShopId,
+              startDateKey: dateKey,
+              endDateKey: null
+            }
+          })
+        }
+      } else {
+        await transaction.playerShopAffiliation.create({
+          data: {
+            playerId: player.id,
+            shopId: input.targetShopId,
+            startDateKey: dateKey,
+            endDateKey: null
+          }
+        })
+      }
 
       if (dailyState) {
         await transaction.playerDailyState.update({

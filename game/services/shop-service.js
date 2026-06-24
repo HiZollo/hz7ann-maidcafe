@@ -188,6 +188,27 @@ class ShopService {
       }
     })
   }
+
+  async getRosterOnDate({ shopId, dateKey }) {
+    if (!Number.isInteger(shopId)) throw new ValidationError('shopId 必須是整數。')
+    if (!dateKey) throw new ValidationError('dateKey 為必填 (YYYY-MM-DD)。')
+
+    const activeAffiliations = await this.db.playerShopAffiliation.findMany({
+      where: {
+        shopId: shopId,
+        startDateKey: { lte: dateKey },
+        OR: [
+          { endDateKey: null },
+          { endDateKey: { gte: dateKey } }
+        ]
+      },
+      include: {
+        player: true
+      }
+    })
+
+    return activeAffiliations.map(aff => aff.player)
+  }
 }
 
 module.exports = { REWARD_POOL_TYPES, ShopService }
