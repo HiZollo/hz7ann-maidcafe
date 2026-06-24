@@ -4,6 +4,7 @@ const { PlayerService } = require('./services/player-service')
 const { SettlementService } = require('./services/settlement-service')
 const { ShopService } = require('./services/shop-service')
 const { StoreService } = require('./services/store-service')
+const { GameApiError } = require('./errors')
 
 class MaidCafeGM {
   constructor(db, options = {}) {
@@ -105,6 +106,47 @@ class MaidCafeGM {
 
   getSnapshots(dateKey) {
     return this.settlement.getSnapshots(dateKey)
+  }
+
+  get controller() {
+    if (!this._controllerProxy) {
+      this._controllerProxy = new Proxy(this, {
+        get(target, prop, receiver) {
+
+          const original = Reflect.get(target, prop, receiver)
+
+          if (typeof original === 'function') {
+            return async (...args) => {
+              try {
+                const result = await Reflect.apply(original, target, args)
+                return { ok: true, data: result }
+              } catch (error) {
+                if (error instanceof GameApiError) {
+                  return {
+                    ok: false,
+                    error: {
+                      code: error.code,
+                      message: error.message,
+                      details: error.details
+                    }
+                  }
+                }
+                return {
+                  ok: false,
+                  error: {
+                    code: 'INTERNAL_ERROR',
+                    message: error.message,
+                    details: { name: error.name }
+                  }
+                }
+              }
+            }
+          }
+          return original
+        }
+      });
+    }
+    return this._controllerProxy
   }
 }
 
