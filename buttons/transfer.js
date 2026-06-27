@@ -1,6 +1,7 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require('discord.js')
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants")
 const { getErrorContainer } = require('../utils/getErrorContainer')
+const { commandMentions } = require('../utils/commandMentions')
 
 module.exports = {
   name: 'transfer',
