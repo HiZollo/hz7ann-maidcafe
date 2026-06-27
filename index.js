@@ -81,9 +81,7 @@ function commandHandler(interaction) {
  */
 function buttonHandler(interaction) {
   const [identifier, commandName, ...args] = interaction.customId.split("_")
-  if (identifier !== "game") {
-    return interaction.reply("這個按鈕指令來自外星球")
-  }
+  if (identifier !== "game") return;
   if (!commandName) {
     return interaction.reply("這個按鈕指令沒有名字")
   }
