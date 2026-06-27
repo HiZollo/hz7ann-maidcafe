@@ -1,5 +1,6 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ButtonInteraction, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require("discord.js")
-const { DEFAULT_SHOPS } = require("../game/constants");
+const { DEFAULT_SHOPS } = require("../game/constants")
+const { getErrorContainer } = require('../utils/getErrorContainer')
 
 module.exports = {
   name: 'start',
@@ -34,9 +35,12 @@ module.exports = {
     }).catch(() => {});
 
     if (!respond) {
-      return message.edit("你已經死了")
+      return message.edit({
+        components: [getErrorContainer('操作逾時，請重新選擇')],
+        flags: MessageFlags.IsComponentsV2
+      })
     }
-    
+
     apiPlayer = await gm.controller.registerPlayer({ id: user.id, username: user.username, shopId: +respond.values[0] });
     if (!apiPlayer.ok) {
       console.log(apiPlayer.error)
