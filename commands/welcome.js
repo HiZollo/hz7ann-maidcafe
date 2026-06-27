@@ -32,7 +32,7 @@ const registered = new ContainerBuilder()
   )
 
 const notRegistered = new ContainerBuilder()
-  .setAccentColor(0xffaaaa)
+  .setAccentColor(0xffb6c1)
   .addTextDisplayComponents(textDisplay => 
     textDisplay.setContent("歡迎來到 HiZollo 女僕街，你可以點擊下方按鈕加入")
   )
