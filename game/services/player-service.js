@@ -79,7 +79,8 @@ class PlayerService {
   async getPlayer(playerId) {
     return getPlayerOrThrow(this.db, playerId, {
       include: {
-        shop: true
+        shop: true,
+        dailyStates: true
       }
     })
   }
@@ -198,6 +199,10 @@ class PlayerService {
       quests: assignedQuests,
       fatigueRisk
     }
+  }
+
+  isCheckedInToday(player) {
+    return player.lastCheckIn && getTaipeiDateKey() === getTaipeiDateKey(player.lastCheckIn)
   }
 
   async completeQuest(input) {

@@ -1,7 +1,8 @@
-const { Client, Collection, EmbedBuilder, MessageFlags, GatewayIntentBits } = require('discord.js')
+const { Client, Collection, EmbedBuilder, MessageFlags, GatewayIntentBits, ButtonInteraction } = require('discord.js')
 const { readdirSync } = require('fs')
 const { PrismaClient } = require('./generated/prisma/client.js')
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
+const { MaidCafeGM } = require('./game/maid-cafe-gm.js')
 require('dotenv').config()
 
 const client = new Client({
@@ -23,8 +24,11 @@ client.db = new PrismaClient({
   errorFormat: 'pretty',
 })
 
+client.buttons = new Collection()
 client.commands = new Collection()
 // client.broadcast = require('./utils/broadcast.js')
+
+client.gm = new MaidCafeGM(client.db)
 
 function loadCommands(manager, dir = './commands') {
   const commandFiles = readdirSync(dir).filter(file => file.endsWith('.js'))
@@ -35,9 +39,11 @@ function loadCommands(manager, dir = './commands') {
   }
 }
 
+loadCommands(client.buttons, "./buttons")
 loadCommands(client.commands)
 
 client.on('clientReady', async () => {
+  await client.gm.initializeGame()
   console.log(`${client.user.tag} 已登入！`)
 })
 
@@ -66,11 +72,29 @@ function commandHandler(interaction) {
     })
   }
 
-  command.execute(interaction)
-    .catch(onError)
+  command.execute(interaction).catch(onError)
 }
 
-function buttonHandler(interaction) {}
+/**
+ * 
+ * @param {ButtonInteraction} interaction 
+ */
+function buttonHandler(interaction) {
+  const [identifier, commandName, ...args] = interaction.customId.split("_")
+  if (identifier !== "game") {
+    return interaction.reply("這個按鈕指令來自外星球")
+  }
+  if (!commandName) {
+    return interaction.reply("這個按鈕指令沒有名字")
+  }
+
+  const button = client.buttons.get(commandName)
+  if (!button) {
+    return interaction.reply("這個按鈕指令不存在")
+  }
+
+  button.execute(interaction, args).catch(onError)
+}
 
 function onError(err) {
   console.error(err)

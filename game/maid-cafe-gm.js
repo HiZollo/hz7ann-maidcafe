@@ -60,6 +60,10 @@ class MaidCafeGM {
     return this.players.checkIn(input)
   }
 
+  isPlayerCheckedInToday(player) {
+    return this.players.isCheckedInToday(player)
+  }
+
   completeQuest(input) {
     return this.players.completeQuest(input)
   }
