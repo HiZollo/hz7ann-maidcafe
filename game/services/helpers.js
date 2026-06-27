@@ -31,6 +31,21 @@ function assertNotHospitalized(player, now = new Date()) {
   }
 }
 
+async function assertNoPendingSettlement(db, playerId, currentDateKey) {
+  const pendingState = await db.playerDailyState.findFirst({
+    where: {
+      playerId,
+      checkedIn: true,
+      settled: false,
+      dateKey: { lt: currentDateKey }
+    }
+  })
+
+  if (pendingState) {
+    throw new ValidationError(`還有結算未完成`, { dateKey: pendingState.dateKey })
+  }
+}
+
 async function getPlayerOrThrow(db, playerId, options = {}) {
   const player = await db.player.findUnique({
     where: { id: playerId },
@@ -117,6 +132,7 @@ module.exports = {
   assertIntegerAmount,
   assertNotHospitalized,
   assertPositiveAmount,
+  assertNoPendingSettlement, 
   buildFatigueRisk,
   calculateProjectedFatigue,
   calculateRawPower,

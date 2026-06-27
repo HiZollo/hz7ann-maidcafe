@@ -5,6 +5,7 @@ const { clampFatigue } = require('../math')
 const {
   assertEnoughBalance,
   assertNotHospitalized,
+  assertNoPendingSettlement,
   buildFatigueRisk,
   calculateProjectedFatigue,
   fatigueConfirmationResponse,
@@ -29,6 +30,9 @@ class StoreService {
     if (!item) throw new ValidationError('商品 ID 不存在。', { itemId: input.itemId })
 
     const player = await getPlayerOrThrow(this.db, input.playerId)
+    
+    await assertNoPendingSettlement(this.db, player.id, dateKey)
+
     const dailyState = await this.db.playerDailyState.findUnique({
       where: {
         playerId_dateKey: {

@@ -7,6 +7,7 @@ const {
   assertEnoughBalance,
   assertIntegerAmount,
   assertNotHospitalized,
+  assertNoPendingSettlement,
   buildFatigueRisk,
   calculateProjectedFatigue,
   fatigueConfirmationResponse,
@@ -123,6 +124,7 @@ class PlayerService {
     })
 
     assertNotHospitalized(player, now)
+    await assertNoPendingSettlement(this.db, player.id, dateKey)
 
     if (existingState?.checkedIn) {
       throw new ValidationError('玩家今日已簽到。', { playerId: player.id, dateKey })
@@ -274,7 +276,6 @@ class PlayerService {
     if (config.transferBanned) {
       throw new ValidationError('GM 目前禁止跳槽。')
     }
-
     assertIntegerAmount(GAME_CONSTANTS.transferCost, 'transferCost')
 
     return this.db.$transaction(async transaction => {
@@ -289,6 +290,7 @@ class PlayerService {
       })
 
       assertNotHospitalized(player, now)
+      await assertNoPendingSettlement(transaction, player.id, dateKey)
       await getShopOrThrow(transaction, input.targetShopId)
 
       if (dailyState?.checkedIn) {
