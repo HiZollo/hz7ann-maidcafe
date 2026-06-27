@@ -3,6 +3,7 @@ const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants")
 const { getErrorContainer } = require('../utils/getErrorContainer')
 const { wrapTextInContainer } = require('../utils/wrapTextInContainer')
 const { commandMentions } = require('../utils/commandMentions')
+const { preSpacing, postSpacing, autoSpacing } = require('../utils/spacing')
 
 module.exports = {
   name: 'transfer',
@@ -66,7 +67,7 @@ module.exports = {
 
     if (!yes) {
       return message.edit({
-        components: [wrapTextInContainer(`## 轉店取消\n很高興聽到你願意繼續留在${player.shop.name}，期待繼續看到你與同事們的合作`)]
+        components: [wrapTextInContainer(`## 轉店取消\n很高興聽到你願意繼續留在${preSpacing(player.shop.name)}，期待繼續看到你與同事們的合作`)]
       })
     }
 
@@ -74,7 +75,7 @@ module.exports = {
 
     if (apiResponse.ok) {
       return message.edit({
-        components: [wrapTextInContainer(`## 轉店成功\n${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${apiResponse.data.player.shop.name}，我們祝福他有更好的打工體驗`)]
+        components: [wrapTextInContainer(`## 轉店成功\n${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${preSpacing(apiResponse.data.player.shop.name)}，我們祝福他有更好的打工體驗`)]
       })
     }
 
@@ -104,7 +105,7 @@ function getTransferSelector(player) {
   return new ContainerBuilder()
     .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent(`很遺憾聽到你要離開${player.shop.name}，請問你想轉生至哪間咖啡廳？`)
+      textDisplay.setContent(`很遺憾聽到你要離開${preSpacing(player.shop.name)}，請問你想轉生至哪間咖啡廳？`)
     )
     .addActionRowComponents(actionRow =>
       actionRow.setComponents(
@@ -130,13 +131,4 @@ function getTransferConfirmation(player, selectShopName) {
         new ButtonBuilder().setCustomId('transfer-cancel').setLabel('取消').setStyle(ButtonStyle.Danger)
       )
     )
-}
-
-function autoSpacing(text) {
-  const first = text[0]
-  const last = text[text.length - 1]
-
-  return `${/\p{Script=Han}/u.test(first) ? '' : ' '}${text}${/\p{Script=Han}/u.test(last) ? '' : ' '}`
-
-  
 }
