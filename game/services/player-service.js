@@ -202,7 +202,7 @@ class PlayerService {
   }
 
   isCheckedInToday(player) {
-    return player.lastCheckIn && getTaipeiDateKey() === getTaipeiDateKey(player.lastCheckIn)
+    return !!player.lastCheckIn && getTaipeiDateKey() === getTaipeiDateKey(player.lastCheckIn)
   }
 
   async completeQuest(input) {

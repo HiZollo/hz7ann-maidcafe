@@ -1,6 +1,5 @@
-const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ButtonInteraction, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require("discord.js")
+const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ButtonInteraction, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require("discord.js")
 const { DEFAULT_SHOPS } = require("../game/constants");
-const { getTaipeiDateKey } = require("../game/time");
 
 module.exports = {
   name: 'start',
@@ -53,24 +52,37 @@ module.exports = {
 
 function getDashboard(gm, player) {
   const checkedIn = gm.isPlayerCheckedInToday(player)
-  const checkInOrQuest = checkedIn ?
-    new ButtonBuilder().setCustomId("game_quest").setLabel("查看任務").setStyle(ButtonStyle.Primary) :
-    new ButtonBuilder().setCustomId("game_checkin").setLabel("簽到排班").setStyle(ButtonStyle.Success)
+  const checkInOrQuest = checkedIn ? 
+      new ButtonBuilder().setCustomId("game_quest").setLabel("查看任務").setStyle(ButtonStyle.Primary) :
+      new ButtonBuilder().setCustomId("game_checkin").setLabel("簽到排班").setStyle(ButtonStyle.Success)
+    
 
-  return new ContainerBuilder()
+  const container = new ContainerBuilder()
     .setAccentColor(0xffaaaa)
     .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent("## 個人中心\n請開始你一天的工作")
+      textDisplay.setContent("## 個人中心")
     )
-    .addSeparatorComponents(separator =>
-      separator.setDivider(true)
-    )
+    .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
+
+  if (checkedIn) container.addTextDisplayComponents(textDisplay => textDisplay.setContent("歡迎回來 HiZollo 女僕街！\n\n你可以去完成今日店長交代的任務，為所在的咖啡廳貢獻更多人力值，也可以去逛街或建設自己的店家。"))
+  else container.addTextDisplayComponents(textDisplay => textDisplay.setContent("歡迎回來 HiZollo 女僕街！\n\n你可以選擇簽到，加入咖啡廳排班出勤，為今天的店家貢獻一點人力值，也可以去逛街或建設自己的店家。簽到後，你會收到店長指派的任務。"))
+
+  container.addSeparatorComponents(separator => separator.setDivider(true))
     .addActionRowComponents(actionRow =>
       actionRow.setComponents(
         checkInOrQuest,
-        new ButtonBuilder().setCustomId("game_transfer").setLabel("轉生").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("game_transfer").setLabel("轉生").setStyle(ButtonStyle.Danger).setDisabled(checkedIn),
       )
     )
+    .addActionRowComponents(actionRow =>
+      actionRow.setComponents(
+        new ButtonBuilder().setCustomId("game_player-state").setLabel("個人檔案").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("game_cafe-state").setLabel("咖啡廳資訊").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("game_store").setLabel("去逛街").setStyle(ButtonStyle.Primary),
+      )
+    )
+
+  return container
 }
 
 
