@@ -139,7 +139,7 @@ class StoreService {
 
   async purchaseRelaxationItem({ item, player, dailyState, dateKey }) {
     if (dailyState?.relaxationUsed) {
-      throw new ValidationError('今天已經使用過舒壓類商品。', {
+      throw new ValidationError('今天已經參加過休閒活動了。', {
         relaxationUsed: dailyState.relaxationUsed
       })
     }
