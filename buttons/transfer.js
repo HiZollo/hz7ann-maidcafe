@@ -1,5 +1,6 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require('discord.js')
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants")
+const { wrapTextInContainer } = require('../utils/wrapTextInContainer')
 
 module.exports = {
   name: 'transfer',
@@ -122,14 +123,6 @@ function getTransferConfirmation(player, selectShopName) {
         new ButtonBuilder().setCustomId('transfer-confirm').setLabel('確認').setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId('transfer-cancel').setLabel('取消').setStyle(ButtonStyle.Danger)
       )
-    )
-}
-
-function wrapTextInContainer(str) {
-  return new ContainerBuilder()
-    .setAccentColor(0xffaaaa)
-    .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent(str)
     )
 }
 
