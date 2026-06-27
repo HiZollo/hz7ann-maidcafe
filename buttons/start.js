@@ -55,7 +55,6 @@ function getDashboard(gm, player) {
   const checkInOrQuest = checkedIn ? 
       new ButtonBuilder().setCustomId("game_quest").setLabel("查看任務").setStyle(ButtonStyle.Primary) :
       new ButtonBuilder().setCustomId("game_checkin").setLabel("簽到排班").setStyle(ButtonStyle.Success)
-    
 
   const container = new ContainerBuilder()
     .setAccentColor(0xffaaaa)
