@@ -280,7 +280,7 @@ class PlayerService {
     const config = await this.configService.getConfig()
 
     if (config.transferBanned) {
-      throw new ValidationError('GM 目前禁止跳槽。')
+      throw new ValidationError('GM 目前禁止轉生。')
     }
     assertIntegerAmount(GAME_CONSTANTS.transferCost, 'transferCost')
 
@@ -300,7 +300,7 @@ class PlayerService {
       await getShopOrThrow(transaction, input.targetShopId)
 
       if (dailyState?.checkedIn) {
-        throw new ValidationError('簽到後不可跳槽，請於簽到前操作。', {
+        throw new ValidationError('簽到後不可轉生，請於簽到前操作。', {
           playerId: player.id,
           dateKey
         })

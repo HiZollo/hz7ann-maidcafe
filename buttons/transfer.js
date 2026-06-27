@@ -1,6 +1,7 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require('discord.js')
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants")
 const { getErrorContainer } = require('../utils/getErrorContainer')
+const { wrapTextInContainer } = require('../utils/wrapTextInContainer')
 const { commandMentions } = require('../utils/commandMentions')
 
 module.exports = {
@@ -57,7 +58,7 @@ module.exports = {
 
     if (!confirmation) {
       return message.edit({
-        components: [getErrorContainer('轉店已取消，請再試一次')]
+        components: [getErrorContainer('已取消轉店手續，請再試一次')]
       })
     }
 
@@ -65,7 +66,7 @@ module.exports = {
 
     if (!yes) {
       return message.edit({
-        components: [getErrorContainer(`很高興聽到你願意繼續留在${player.shop.name}，期待繼續看到你與同事們的合作`)]
+        components: [wrapTextInContainer(`## 轉店取消\n很高興聽到你願意繼續留在${player.shop.name}，期待繼續看到你與同事們的合作`)]
       })
     }
 
@@ -73,7 +74,7 @@ module.exports = {
 
     if (apiResponse.ok) {
       return message.edit({
-        components: [getErrorContainer(`${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${apiResponse.data.player.shop.name}，我們祝福他有更好的打工體驗`)]
+        components: [wrapTextInContainer(`## 轉店成功\n${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${apiResponse.data.player.shop.name}，我們祝福他有更好的打工體驗`)]
       })
     }
 
@@ -101,7 +102,7 @@ module.exports = {
 
 function getTransferSelector(player) {
   return new ContainerBuilder()
-    .setAccentColor(0xffaaaa)
+    .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay => 
       textDisplay.setContent(`很遺憾聽到你要離開${player.shop.name}，請問你想轉生至哪間咖啡廳？`)
     )
@@ -116,7 +117,7 @@ function getTransferSelector(player) {
 
 function getTransferConfirmation(player, selectShopName) {
   return new ContainerBuilder()
-    .setAccentColor(0xffaaaa)
+    .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay =>
       textDisplay.setContent(`你確定要從${autoSpacing(player.shop.name)}轉生到${autoSpacing(selectShopName)}嗎？這會花費你 ${GAME_CONSTANTS.transferCost} HZC。`)
     )
