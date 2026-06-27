@@ -24,7 +24,7 @@ module.exports = {
     }
 
     const player = apiPlayer.data;
-    const checkedIn = gm.isPlayerCheckedInToday(player);
+    const checkedIn = await gm.isPlayerCheckedIn(player);
     if (checkedIn) {
       return await interaction.editReply({
         components: [getErrorContainer(`${user.username} 今天已經簽到，請使用 ${commandMentions.dashboard} 來開始今天的工作！`)],

@@ -14,7 +14,7 @@ module.exports = {
     let apiPlayer = await gm.controller.getPlayer(user.id)
     if (apiPlayer.ok) {
       return await interaction.editReply({
-        components: [getDashboard(gm, apiPlayer.data)],
+        components: [await getDashboard(gm, apiPlayer.data)],
         flags: MessageFlags.IsComponentsV2
       })
     }
@@ -44,14 +44,14 @@ module.exports = {
     }
 
     message.edit({ 
-      components: [getDashboard(gm, apiPlayer.data)], 
+      components: [await getDashboard(gm, apiPlayer.data)], 
       flags: MessageFlags.IsComponentsV2 
     })
   }
 }
 
-function getDashboard(gm, player) {
-  const checkedIn = gm.isPlayerCheckedInToday(player)
+async function getDashboard(gm, player) {
+  const checkedIn = await gm.isPlayerCheckedIn(player)
   const checkInOrQuest = checkedIn ? 
       new ButtonBuilder().setCustomId("game_quest").setLabel("查看任務").setStyle(ButtonStyle.Primary) :
       new ButtonBuilder().setCustomId("game_checkin").setLabel("簽到排班").setStyle(ButtonStyle.Success)
@@ -75,7 +75,7 @@ function getDashboard(gm, player) {
     )
     .addActionRowComponents(actionRow =>
       actionRow.setComponents(
-        new ButtonBuilder().setCustomId("game_player-state").setLabel("個人檔案").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("game_profile").setLabel("個人檔案").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("game_cafe-state").setLabel("咖啡廳資訊").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("game_store").setLabel("去逛街").setStyle(ButtonStyle.Primary),
       )

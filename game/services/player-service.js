@@ -201,8 +201,9 @@ class PlayerService {
     }
   }
 
-  isCheckedInToday(player) {
-    return !!player.lastCheckIn && getTaipeiDateKey() === getTaipeiDateKey(player.lastCheckIn)
+  async isCheckedIn(player, option) {
+    const todayDailyState = await this.getDailyState(player.id, option)
+    return !!todayDailyState.dailyState?.checkedIn
   }
 
   async completeQuest(input) {
