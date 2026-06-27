@@ -2,7 +2,8 @@ const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ButtonIntera
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants");
 const { getTaipeiDateKey } = require("../game/time");
 const { getErrorContainer } = require("../utils/getErrorContainer");
-const { commandMentions } = require('../utils/commandMentions')
+const { commandMentions } = require('../utils/commandMentions');
+const { fatigueCheck } = require("../utils/fatigueCheck");
 
 module.exports = {
   name: 'checkin',
@@ -41,47 +42,20 @@ module.exports = {
 
     let checkInResponse = apiCheckInResponse.data;
     if (!checkInResponse.applied) {
-      if (checkInResponse.code === "FATIGUE_CONFIRMATION_REQUIRED") {
-        const message = await interaction.editReply({
-          components: [getConfirmation(checkInResponse.fatigueRisk.level)],
+      const fatigueConfirm = await fatigueCheck(interaction, checkInResponse.fatigueRisk.level, "今天簽到排班", "簽到");
+      if (!fatigueConfirm) return;
+
+      apiCheckInResponse = await gm.controller.checkIn({ playerId: player.id, confirmFatigueRisk: true });
+      if (!apiCheckInResponse.ok) {
+        return await interaction.editReply({
+          components: [getErrorContainer(apiCheckInResponse.error.message)],
           flags: MessageFlags.IsComponentsV2
         });
+      }
 
-        const response = await message.awaitMessageComponent({
-          filter: async int => {
-            await int.deferUpdate();
-            return int.user.id === player.id && int.customId.startsWith("checkin")
-          },
-          time: 67_000,
-          componentType: ComponentType.Button
-        }).catch(() => {});
-
-        if (!response) {
-          return message.edit({ components: [getErrorContainer("表單因為閒置過久而關閉")] })
-        }
-
-        if (!response.customId.endsWith("fatigue-confirm")) {
-          return response.update({ components: [checkinDismissed] });
-        }
-
-        interaction = response;
-        apiCheckInResponse = await gm.controller.checkIn({ playerId: player.id, confirmFatigueRisk: true });
-        if (!apiCheckInResponse.ok) {
-          return await interaction.editReply({
-            components: [getErrorContainer(apiCheckInResponse.error.message)],
-            flags: MessageFlags.IsComponentsV2
-          });
-        }
-
-        checkInResponse = apiCheckInResponse.data;
-        if (!checkInResponse.applied) {
-          return interaction.editReply({ 
-            components: [getErrorContainer(`無法簽到，錯誤代碼：${checkInResponse.code}`)],
-            flags: MessageFlags.IsComponentsV2
-          });
-        }
-      } else {
-        return interaction.editReply({
+      checkInResponse = apiCheckInResponse.data;
+      if (!checkInResponse.applied) {
+        return await interaction.editReply({ 
           components: [getErrorContainer(`無法簽到，錯誤代碼：${checkInResponse.code}`)],
           flags: MessageFlags.IsComponentsV2
         });
@@ -93,30 +67,6 @@ module.exports = {
       flags: MessageFlags.IsComponentsV2
     });
   }
-}
-
-function getConfirmation(fatigueLevel) {
-  const isCritical = fatigueLevel === "critical";
-
-  const color = isCritical ? 0xff3333 : 0xffaaaa;
-  const warningMessage = isCritical ?
-    `如果你今天簽到排班，你明天的疲勞值將會超過 ${GAME_CONSTANTS.fatigue.criticalThreshold}，過勞後你將會面臨嚴厲懲罰，建議你今天放過自己休息一天` :
-    `如果你今天簽到排班，你明天的疲勞值將會超過 ${GAME_CONSTANTS.fatigue.warningThreshold}，如果疲勞值超過 ${GAME_CONSTANTS.fatigue.criticalThreshold} 你將會過勞，過勞後你將會面臨嚴厲懲罰，建議你今天放過自己休息一天`;
-  const confirmLabel = isCritical ? "簽到並過勞" : "仍要簽到";
-  const confirmStyle = isCritical ? ButtonStyle.Danger : ButtonStyle.Primary;
-
-
-  return new ContainerBuilder()
-    .setAccentColor(color)
-    .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent(`## 過勞警告\n${warningMessage}`)
-    )
-    .addActionRowComponents(actionRow =>
-      actionRow.setComponents(
-        new ButtonBuilder().setCustomId("checkin_fatigue-confirm").setLabel(confirmLabel).setStyle(confirmStyle),
-        new ButtonBuilder().setCustomId("checkin_fatigue-dismiss").setLabel("放過自己").setStyle(ButtonStyle.Secondary),
-      )
-    );
 }
 
 function getSuccess(fatigueLevel) {
@@ -131,9 +81,3 @@ function getSuccess(fatigueLevel) {
       textDisplay.setContent(`## 簽到成功\n${text}`)
     );
 }
-
-const checkinDismissed = new ContainerBuilder()
-  .setAccentColor(0xffaaaa)
-  .addTextDisplayComponents(textDisplay => 
-    textDisplay.setContent(`## 已取消簽到\n謝謝你放過你疲憊的身體`)
-  );

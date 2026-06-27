@@ -1,9 +1,11 @@
-import { ContainerBuilder } from "discord.js";
+const { ContainerBuilder } = require("discord.js");
 
-export function getErrorContainer(message) {
+function getErrorContainer(message) {
   return new ContainerBuilder()
     .setAccentColor(0xff3333)
     .addTextDisplayComponents(textDisplay => 
       textDisplay.setContent(`## 錯誤訊息\n${message}`)
     )
 }
+
+module.exports = { getErrorContainer };
