@@ -113,7 +113,5 @@ module.exports = {
       components: [playerDataContainer],
       flags: MessageFlags.IsComponentsV2
     })
-
-    console.log(player)
   }
 }
