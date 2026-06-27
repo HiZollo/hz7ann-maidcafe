@@ -27,7 +27,7 @@ module.exports = {
     const respond = await message.awaitMessageComponent({
       filter: async (int) => {
         await int.deferUpdate()
-        return int.user.id === user.id && int.customId === "game_cafe-select"
+        return int.user.id === user.id && int.customId === "cafe-select"
       },
       time: 67_000,
       componentType: ComponentType.StringSelect
@@ -93,7 +93,7 @@ const notRegistered = new ContainerBuilder()
   .addActionRowComponents(actionRow =>
     actionRow.setComponents(
       new StringSelectMenuBuilder()
-        .setCustomId("game_cafe-select")
+        .setCustomId("cafe-select")
         .setOptions(DEFAULT_SHOPS.map(({ id, name }) => ({ label: name, value: `${id}` })))
     )
   )

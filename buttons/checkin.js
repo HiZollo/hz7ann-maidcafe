@@ -2,6 +2,7 @@ const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ButtonIntera
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants");
 const { getTaipeiDateKey } = require("../game/time");
 const { getErrorContainer } = require("../utils/getErrorContainer");
+const { commandMentions } = require('../utils/commandMentions')
 
 module.exports = {
   name: 'checkin',
@@ -16,7 +17,7 @@ module.exports = {
     const apiPlayer = await gm.controller.getPlayer(user.id);
     if (!apiPlayer.ok) {
       return await interaction.editReply({
-        components: [getErrorContainer("你尚未註冊，請使用 /welcome 來成為 HiZollo 女僕街的一員！")],
+        components: [getErrorContainer(`你尚未註冊，請使用 ${commandMentions.welcome} 來成為 HiZollo 女僕街的一員！`)],
         flags: MessageFlags.IsComponentsV2
       });
     }
@@ -25,7 +26,7 @@ module.exports = {
     const checkedIn = gm.isPlayerCheckedInToday(player);
     if (checkedIn) {
       return await interaction.editReply({
-        components: [getErrorContainer(`${user.username} 今天已經簽到，請使用 /dashboard 來開始今天的工作！`)],
+        components: [getErrorContainer(`${user.username} 今天已經簽到，請使用 ${commandMentions.dashboard} 來開始今天的工作！`)],
         flags: MessageFlags.IsComponentsV2
       });
     }

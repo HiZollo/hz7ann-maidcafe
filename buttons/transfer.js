@@ -1,6 +1,6 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, MessageFlags, SeparatorSpacingSize, StringSelectMenuBuilder, ComponentType, TextDisplayBuilder } = require('discord.js')
 const { DEFAULT_SHOPS, GAME_CONSTANTS } = require("../game/constants")
-const { wrapTextInContainer } = require('../utils/wrapTextInContainer')
+const { getErrorContainer } = require('../utils/getErrorContainer')
 
 module.exports = {
   name: 'transfer',
@@ -10,6 +10,10 @@ module.exports = {
 
     const apiPlayer = await interaction.client.gm.controller.getPlayer(interaction.user.id)
     if (!apiPlayer.ok) {
+      return interaction.editReply({
+        components: [getErrorContainer(`你尚未註冊，請使用 ${commandMentions.welcome} 來成為 HiZollo 女僕街的一員！`)],
+        flags: MessageFlags.IsComponentsV2
+      });
     }
 
     const player = apiPlayer.data
@@ -30,7 +34,7 @@ module.exports = {
 
     if (!respond) {
       return message.edit({
-        components: [wrapTextInContainer('操作逾時，請再試一次')]
+        components: [getErrorContainer('操作逾時，請再試一次')]
       })
     }
 
@@ -52,7 +56,7 @@ module.exports = {
 
     if (!confirmation) {
       return message.edit({
-        components: [wrapTextInContainer('轉店已取消，請再試一次')]
+        components: [getErrorContainer('轉店已取消，請再試一次')]
       })
     }
 
@@ -60,7 +64,7 @@ module.exports = {
 
     if (!yes) {
       return message.edit({
-        components: [wrapTextInContainer(`很高興聽到你願意繼續留在${player.shop.name}，期待繼續看到你與同事們的合作`)]
+        components: [getErrorContainer(`很高興聽到你願意繼續留在${player.shop.name}，期待繼續看到你與同事們的合作`)]
       })
     }
 
@@ -68,27 +72,27 @@ module.exports = {
 
     if (apiResponse.ok) {
       return message.edit({
-        components: [wrapTextInContainer(`${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${apiResponse.data.player.shop.name}，我們祝福他有更好的打工體驗`)]
+        components: [getErrorContainer(`${interaction.user} 從${autoSpacing(player.shop.name)}畢業了，並立即轉生至${apiResponse.data.player.shop.name}，我們祝福他有更好的打工體驗`)]
       })
     }
 
     switch (apiResponse.error.code) {
       case 'INSUFFICIENT_FUNDS':
         return message.edit({
-          components: [wrapTextInContainer(`你的餘額不足以讓你轉生，請先多打幾天工累積資產`)]
+          components: [getErrorContainer(`你的餘額不足以讓你轉生，請先多打幾天工累積資產`)]
         })
       case 'PLAYER_HOSPITALIZED':
         return message.edit({
-          components: [wrapTextInContainer(`你正在住院中，病情嚴重無法聯絡店長，請等出院後再聯絡店長討論轉生`)]
+          components: [getErrorContainer(`你正在住院中，病情嚴重無法聯絡店長，請等出院後再聯絡店長討論轉生`)]
         })
       case 'VALIDATION_ERROR':
         return message.edit({
-          components: [wrapTextInContainer(apiResponse.error.message)]
+          components: [getErrorContainer(apiResponse.error.message)]
         })
       default:
         console.error(apiResponse.error)
         return message.deti({
-          components: [wrapTextInContainer('遊戲好像出了一點問題，請聯絡 HiZollo 女僕街管理員，或再試一次')]
+          components: [getErrorContainer('遊戲好像出了一點問題，請聯絡 HiZollo 女僕街管理員，或再試一次')]
         })
     }
   }
