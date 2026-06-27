@@ -92,7 +92,7 @@ class PlayerService {
     })
   }
 
-  async getDailyStatus(playerId, options = {}) {
+  async getDailyState(playerId, options = {}) {
     const dateKey = options.dateKey ?? getTaipeiDateKey(options.now)
     const player = await getPlayerOrThrow(this.db, playerId, {
       include: {

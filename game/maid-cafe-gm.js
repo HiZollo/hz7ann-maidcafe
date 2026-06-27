@@ -52,8 +52,8 @@ class MaidCafeGM {
     return this.players.listPlayers()
   }
 
-  getDailyStatus(playerId, options) {
-    return this.players.getDailyStatus(playerId, options)
+  getDailyState(playerId, options) {
+    return this.players.getDailyState(playerId, options)
   }
 
   checkIn(input) {
