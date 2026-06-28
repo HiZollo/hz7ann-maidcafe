@@ -80,7 +80,7 @@ async function getDashboard(gm, player) {
     .addActionRowComponents(actionRow =>
       actionRow.setComponents(
         new ButtonBuilder().setCustomId("game_profile").setLabel("個人檔案").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId("game_cafe-state").setLabel("咖啡廳資訊").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("game_cafe").setLabel("咖啡廳資訊").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("game_store").setLabel("去逛街").setStyle(ButtonStyle.Primary),
       )
     )
