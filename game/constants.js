@@ -2,7 +2,7 @@ const DEFAULT_SHOPS = [
   { id: 1, name: '赤淚喫茶 Maid Café' },
   { id: 2, name: '月蝕女僕咖啡' },
   { id: 3, name: '可愛仙女女僕咖啡館' },
-  { id: 4, name: '極光碎片Aurea' },
+  { id: 4, name: '極光碎片 Aurea' },
 ]
 
 const SPECIAL_SKILL_IDS = {
