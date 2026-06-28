@@ -1,5 +1,6 @@
 const https = require('node:https')
 const fs = require('node:fs')
+const util = require('node:util')
 
 require('dotenv').config()
 const  { TOKEN } = process.env
@@ -80,7 +81,11 @@ async function deploy(token, commandData, guild) {
 
     response.once('end', () => {
       if (response.statusCode !== 200) {
-        console.error(JSON.parse(r))
+        console.error(util.inspect(JSON.parse(r), {
+          depth: null, 
+          color: true,
+          compact: false
+        }))
         throw new Error('指令部署失敗')
       }
 
