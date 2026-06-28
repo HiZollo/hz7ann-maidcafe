@@ -1,12 +1,11 @@
 const { ContainerBuilder, ButtonBuilder, ButtonStyle, SeparatorSpacingSize, MessageFlags } = require("discord.js")
 const { GAME_CONSTANTS } = require('../game/constants')
 const { SHOP_ITEMS } = require('../game/catalog/items')
-const { getTaipeiDateKey } = require('../game/time')
 const { getErrorContainer } = require('../utils/getErrorContainer')
 const { commandMentions } = require('../utils/commandMentions')
 
-/*****
 const SPECIAL_PLAYERS = {
+  /*****
   '475958550699442176': {
     role: '地下偶像',
     player: {
@@ -17,7 +16,7 @@ const SPECIAL_PLAYERS = {
       questPowerOffset: 0,
       hospitalizedUntil: null,
       hzcBalance: 1200000,
-      shop: { name: '月蝕女僕咖啡館' }
+      shop: { name: '栞 𝐂𝐚𝐟𝐞&𝐁𝐚𝐫' }
     }
   },
   '542962924897959938': {
@@ -33,8 +32,8 @@ const SPECIAL_PLAYERS = {
       shop: { name: 'HiZollo 女僕咖啡館' }
     }
   }
+  /**/
 }
-/**/
 
 const BOT_PLAYER = {
   role: '掃地機器人',
