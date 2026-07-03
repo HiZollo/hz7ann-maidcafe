@@ -105,12 +105,11 @@ async function startGame(interaction) {
 function initializeBoard() {
   const board = Array.from({ length: 5 }, () => [true, true, true, true, true]);
   do {
-    // for (let k = 0; k < 25; k++) {
-    //   const i = ~~(Math.random() * 5);
-    //   const j = ~~(Math.random() * 5);
-    //   flip(board, i, j);
-    // }
-    flip(board, 0, 0);
+    for (let k = 0; k < 25; k++) {
+      const i = ~~(Math.random() * 5);
+      const j = ~~(Math.random() * 5);
+      flip(board, i, j);
+    }
   } while (isCompleted(board));
   return board;
 }
