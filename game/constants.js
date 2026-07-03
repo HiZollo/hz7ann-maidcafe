@@ -46,7 +46,7 @@ const GAME_CONSTANTS = {
   timeZone: 'Asia/Taipei',
   currency: 'HZC',
   averageSpend: 100,
-  transferCost: 1250,
+  transferCost: 1000,
   hospitalCost: 114514,
   hospitalDays: 3,
   baseCheckInPower: 1,
