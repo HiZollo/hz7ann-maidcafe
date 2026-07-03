@@ -73,7 +73,7 @@ function getSuccess(fatigueLevel) {
   const text = 
     fatigueLevel === "safe" ? "你開始了美好的一天" :
     fatigueLevel === "warning" ? "你開始了疲憊的一天" :
-    "你開始了過勞的一天";
+    "你開始了過勞的一天⋯⋯";
 
   return new ContainerBuilder()
     .setAccentColor(0xaaffaa)

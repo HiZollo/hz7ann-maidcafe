@@ -40,7 +40,7 @@ module.exports = {
       });
     }
     const { dailyState } = apiDailyState.data;
-    if (!dailyState.quests) {
+    if (!dailyState?.quests) {
       return interaction.editReply({
         components: [getErrorContainer(`你今天尚未簽到，請使用 ${commandMentions.checkin} 來簽到！`)],
         flags: MessageFlags.IsComponentsV2
@@ -55,11 +55,18 @@ module.exports = {
 }
 
 function getQuestList(player, quests) {
-  const questDisplays = quests.map(playerQuest => {
+  const questSections = quests.map(playerQuest => {
     const quest = getQuest(playerQuest.questId);
-    const emoji = playerQuest.completed ? "\\🟢" : "\\⚪";
-    return new TextDisplayBuilder()
-      .setContent(`**${emoji} ${quest.name}**\n${quest.description}`)
+    const emoji = playerQuest.claimed ? "\\🟢" : playerQuest.completed ? "\\🟡" : "\\⚪";
+
+    return new SectionBuilder()
+      .addTextDisplayComponents(textDisplay => textDisplay.setContent(`**${emoji} ${quest.name}**\n${quest.description}`))
+      .setButtonAccessory(button => button
+        .setCustomId(`game_claim_${player.id}_${playerQuest.questId}`)
+        .setStyle(playerQuest.completed ? ButtonStyle.Primary : ButtonStyle.Secondary)
+        .setLabel(playerQuest.claimed ? "已領取" : playerQuest.completed ? "點擊領取" : "未完成")
+        .setDisabled(playerQuest.claimed || !playerQuest.completed)
+      )
   });
   const completedQuests = quests.filter(q => q.completed);
 
@@ -73,5 +80,5 @@ function getQuestList(player, quests) {
     .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(description))
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(`### 任務進度（${completedQuests.length}/${quests.length} 已完成）`))
-    .addTextDisplayComponents(...questDisplays);
+    .addSectionComponents(...questSections);
 }

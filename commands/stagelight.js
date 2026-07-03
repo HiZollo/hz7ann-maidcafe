@@ -49,8 +49,16 @@ module.exports = {
       });
     }
 
+    const apiCompleteQuestResponse = await gm.controller.completeQuest({ playerId: player.id, questId: "stage_light" });
+    if (!apiCompleteQuestResponse.ok) {
+      return await interaction.editReply({
+        components: [getSuccessContainer(`雖然${apiCompleteQuestResponse.error.message}，店長還是由衷感謝你無私的貢獻`)],
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+      });
+    }
+
     return interaction.editReply({
-      components: [successContainer],
+      components: [getSuccessContainer(`恭喜你點亮了所有的舞台燈，快使用 ${commandMentions.quest} 查看你的任務進度`)],
       flags: MessageFlags.IsComponentsV2
     });
   }
@@ -97,11 +105,12 @@ async function startGame(interaction) {
 function initializeBoard() {
   const board = Array.from({ length: 5 }, () => [true, true, true, true, true]);
   do {
-    for (let k = 0; k < 25; k++) {
-      const i = ~~(Math.random() * 5);
-      const j = ~~(Math.random() * 5);
-      flip(board, i, j);
-    }
+    // for (let k = 0; k < 25; k++) {
+    //   const i = ~~(Math.random() * 5);
+    //   const j = ~~(Math.random() * 5);
+    //   flip(board, i, j);
+    // }
+    flip(board, 0, 0);
   } while (isCompleted(board));
   return board;
 }
@@ -136,8 +145,10 @@ function getBoardContainer(board) {
     .addActionRowComponents(boardButtons);
 }
 
-const successContainer = new ContainerBuilder()
-  .setAccentColor(0xaaffaa)
-  .addTextDisplayComponents(textDisplay => textDisplay.setContent(`## 🌟 點亮舞台`))
-  .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
-  .addTextDisplayComponents(textDisplay => textDisplay.setContent(`恭喜你點亮了所有的舞台燈，快使用 ${commandMentions.quest} 查看你的任務進度`))
+function getSuccessContainer(content) {
+  return new ContainerBuilder()
+    .setAccentColor(0xaaffaa)
+    .addTextDisplayComponents(textDisplay => textDisplay.setContent(`## 🌟 點亮舞台`))
+    .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
+    .addTextDisplayComponents(textDisplay => textDisplay.setContent(content))
+}

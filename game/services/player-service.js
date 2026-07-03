@@ -223,16 +223,61 @@ class PlayerService {
     assertNotHospitalized(player, now)
 
     if (!dailyState?.checkedIn) {
-      throw new ValidationError('玩家今日尚未簽到，不能完成店長交辦事項。', {
+      throw new ValidationError('你今日尚未簽到，這份任務不會算進完成的次數', {
         playerId: player.id,
         dateKey
       })
     }
 
     const assignment = dailyState.quests.find(quest => quest.questId === input.questId)
-    if (!getQuest(input.questId)) throw new ValidationError('任務 ID 不存在。', { questId: input.questId })
-    if (!assignment) throw new ValidationError('任務不在今日配發清單中。', { questId: input.questId })
-    if (assignment.completed) throw new ValidationError('任務已完成。', { questId: input.questId })
+    if (!getQuest(input.questId)) throw new ValidationError('任務 ID 不存在', { questId: input.questId })
+    if (!assignment) throw new ValidationError('這份任務不在你今日的配發清單中', { questId: input.questId })
+    if (assignment.completed) throw new ValidationError('你已經完成這項任務了', { questId: input.questId })
+    if (assignment.claimed) throw new ValidationError('你已經領取這項任務的獎勵了', { questId: input.questId })
+
+    const updatedAssigement = await this.db.$transaction(async transaction => {
+      return transaction.dailyQuestAssignment.update({
+        where: { id: assignment.id },
+        data: {
+          completed: true,
+          completedAt: now
+        }
+      })
+    })
+
+    return {
+      dateKey,
+      questAssigement: updatedAssigement,
+    }
+  }
+
+  async claimQuest(input) {
+    const now = toDate(input.now)
+    const dateKey = input.dateKey ?? getTaipeiDateKey(now)
+    const player = await getPlayerOrThrow(this.db, input.playerId)
+    const dailyState = await this.db.playerDailyState.findUnique({
+      where: {
+        playerId_dateKey: {
+          playerId: player.id,
+          dateKey
+        }
+      },
+      include: { quests: true }
+    })
+
+    assertNotHospitalized(player, now)
+
+    if (!dailyState?.checkedIn) {
+      throw new ValidationError('你今日尚未簽到，不能領取店長交派的任務獎勵', {
+        playerId: player.id,
+        dateKey
+      })
+    }
+
+    const assignment = dailyState.quests.find(quest => quest.questId === input.questId)
+    if (!getQuest(input.questId)) throw new ValidationError('任務 ID 不存在', { questId: input.questId })
+    if (!assignment) throw new ValidationError('這份任務不在你今日的配發清單中', { questId: input.questId })
+    if (assignment.claimed) throw new ValidationError('你已經領取這項任務的獎勵了', { questId: input.questId })
 
     const questPower = new Big(GAME_CONSTANTS.baseQuestPower).plus(player.questPowerOffset)
     const nextBasePower = new Big(dailyState.basePower)
@@ -252,8 +297,8 @@ class PlayerService {
       await transaction.dailyQuestAssignment.update({
         where: { id: assignment.id },
         data: {
-          completed: true,
-          completedAt: now
+          claimed: true,
+          claimedAt: now
         }
       })
 

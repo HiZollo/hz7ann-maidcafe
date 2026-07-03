@@ -87,7 +87,9 @@ model DailyQuestAssignment {
   stateId     String
   state       PlayerDailyState @relation(fields: [stateId], references: [id], onDelete: Cascade)
   questId     String
+  claimed     Boolean          @default(false)
   completed   Boolean          @default(false)
+  claimedAt   DateTime?
   completedAt DateTime?
   createdAt   DateTime         @default(now())
 
