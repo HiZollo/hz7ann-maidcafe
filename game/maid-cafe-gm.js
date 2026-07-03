@@ -76,8 +76,8 @@ class MaidCafeGM {
     return this.shops.listShops()
   }
 
-  getShop(shopId) {
-    return this.shops.getShop(shopId)
+  getShop(shopId, options) {
+    return this.shops.getShop(shopId, options)
   }
 
   contributeRewardPool(input) {

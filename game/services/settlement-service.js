@@ -3,7 +3,7 @@ const { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS } = req
 const { AlreadySettledError, ValidationError } = require('../errors')
 const { clampFatigue, roundMoney, simulateCustomerFlow } = require('../math')
 const { getHospitalReleaseTime, getPreviousTaipeiDateKey, toDate } = require('../time')
-const { calculateRawPower } = require('./helpers')
+const { calculateRawPower, calculateActualPower } = require('./helpers')
 
 class SettlementService {
   constructor(db, options = {}) {
@@ -159,10 +159,7 @@ function buildPlayerWorkResults(workingStates) {
       ? 1
       : Math.max(0, 1 - dailyState.player.fatigue / 100)
 
-    const actualPower = new Big(rawPower)
-      .times(fatigueFactor)
-      .round(4, Big.roundHalfUp)
-      .toNumber();
+    const actualPower = calculateActualPower(rawPower, fatigueFactor)
 
     return {
       playerId: dailyState.playerId,

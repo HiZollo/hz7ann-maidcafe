@@ -67,10 +67,17 @@ async function getShopOrThrow(db, shopId, options = {}) {
 }
 
 function calculateRawPower(dailyState) {
-  const base = new Big(dailyState.basePower ?? 0);
-  const mult = new Big(dailyState.powerMultiplier ?? 1);
+  const base = new Big(dailyState.basePower ?? 0)
+  const mult = new Big(dailyState.powerMultiplier ?? 1)
 
-  return base.times(mult).round(4, Big.roundHalfUp).toNumber();
+  return base.times(mult).round(4, Big.roundHalfUp).toNumber()
+}
+
+function calculateActualPower(rawPower, fatigueFactor) {
+  return new Big(rawPower)
+    .times(fatigueFactor)
+    .round(4, Big.roundHalfUp)
+    .toNumber()
 }
 
 function calculateProjectedFatigue(player, dailyState) {
@@ -136,6 +143,7 @@ module.exports = {
   buildFatigueRisk,
   calculateProjectedFatigue,
   calculateRawPower,
+  calculateActualPower,
   fatigueConfirmationResponse,
   getPlayerOrThrow,
   getShopOrThrow,

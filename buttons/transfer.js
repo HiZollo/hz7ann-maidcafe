@@ -8,7 +8,7 @@ const { preSpacing, postSpacing, autoSpacing } = require('../utils/spacing')
 module.exports = {
   name: 'transfer',
   description: '轉生',
-  async execute(interaction) {
+  async execute(interaction, args) {
     if (!interaction.deferred) await interaction.deferReply()
 
     const apiPlayer = await interaction.client.gm.controller.getPlayer(interaction.user.id)
@@ -21,31 +21,47 @@ module.exports = {
 
     const player = apiPlayer.data
 
-    const message = await interaction.editReply({
-      components: [getTransferSelector(player)],
-      flags: MessageFlags.IsComponentsV2
-    })
+    const message = await interaction.fetchReply()
 
-    const respond = await message.awaitMessageComponent({
-      filter: async i => {
-        await i.deferUpdate()
-        return i.user.id === interaction.user.id && i.customId === 'cafe-select'
-      },
-      time: 60e3,
-      componentType: ComponentType.StringSelect
-    }).catch(console.error)
+    let newCafeId
 
-    if (!respond) {
-      return message.edit({
-        components: [getErrorContainer('操作逾時，請再試一次')]
+    if (args?.[0]) {
+      newCafeId = +args[0]
+      if (newCafeId === player.shopId) {
+        return interaction.editReply({
+          components: [getErrorContainer(`你已經在${autoSpacing(player.shop.name)} 了`)],
+          flags: MessageFlags.IsComponentsV2
+        })
+      }
+    } else {
+      await interaction.editReply({
+        components: [getTransferSelector(player)],
+        flags: MessageFlags.IsComponentsV2
       })
+
+      const respond = await message.awaitMessageComponent({
+        filter: async i => {
+          await i.deferUpdate()
+          return i.user.id === interaction.user.id && i.customId === 'cafe-select'
+        },
+        time: 60e3,
+        componentType: ComponentType.StringSelect
+      }).catch(console.error)
+
+      if (!respond) {
+        return message.edit({
+          components: [getErrorContainer('操作逾時，請再試一次')]
+        })
+      }
+
+      newCafeId = +respond.values[0]
     }
 
-    const newShopId = +respond.values[0]
-    const newShop = DEFAULT_SHOPS.find(s => s.id === newShopId)
+    const newCafe = DEFAULT_SHOPS.find(s => s.id === newCafeId)
 
-    message.edit({
-      components: [getTransferConfirmation(apiPlayer.data, newShop.name)],
+    interaction.editReply({
+      components: [getTransferConfirmation(apiPlayer.data, newCafe.name)],
+      flags: MessageFlags.IsComponentsV2
     })
 
     const confirmation = await message.awaitMessageComponent({
@@ -71,7 +87,7 @@ module.exports = {
       })
     }
 
-    const apiResponse = await interaction.client.gm.controller.transferShop({ playerId: interaction.user.id, targetShopId: newShopId }) 
+    const apiResponse = await interaction.client.gm.controller.transferShop({ playerId: interaction.user.id, targetShopId: newCafeId }) 
 
     if (apiResponse.ok) {
       return message.edit({
@@ -116,11 +132,11 @@ function getTransferSelector(player) {
     )
 }
 
-function getTransferConfirmation(player, selectShopName) {
+function getTransferConfirmation(player, selectCafeName) {
   return new ContainerBuilder()
     .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay =>
-      textDisplay.setContent(`你確定要從${autoSpacing(player.shop.name)}轉生到${autoSpacing(selectShopName)}嗎？這會花費你 ${GAME_CONSTANTS.transferCost} HZC。`)
+      textDisplay.setContent(`你確定要從${autoSpacing(player.shop.name)}轉生到${autoSpacing(selectCafeName)}嗎？這會花費你 ${GAME_CONSTANTS.transferCost} HZC。`)
     )
     .addSeparatorComponents(separator =>
       separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small)

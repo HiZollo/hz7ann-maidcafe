@@ -63,16 +63,16 @@ class ShopService {
     })
   }
 
-  async getShop(shopId) {
-    return getShopOrThrow(this.db, shopId, {
-      include: {
-        players: true,
-        snapshots: {
-          orderBy: { dateKey: 'desc' },
-          take: 10
-        }
+  async getShop(shopId, options = {
+    include: {
+      players: true,
+      snapshots: {
+        orderBy: { dateKey: 'desc' },
+        take: 10
       }
-    })
+    }
+  }) {
+    return getShopOrThrow(this.db, shopId, options)
   }
 
   async contributeRewardPool(input) {
