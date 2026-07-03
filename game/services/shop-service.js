@@ -1,22 +1,7 @@
-const { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS } = require('../constants')
+const { DEFAULT_SHOPS, GAME_CONSTANTS, REWARD_POOL_TYPES, SPECIAL_SKILL_IDS, SPECIAL_SKILLS } = require('../constants')
 const { toDate } = require('../time')
 const { ValidationError } = require('../errors')
 const { assertEnoughBalance, assertIntegerAmount, assertNotHospitalized, getPlayerOrThrow, getShopOrThrow } = require('./helpers')
-
-const REWARD_POOL_TYPES = {
-  ATTRACTION: {
-    id: 'ATTRACTION',
-    poolField: 'attractionRewardPool',
-    valueField: 'attraction',
-    divisor: GAME_CONSTANTS.rewardPools.attractionDivisor
-  },
-  UTILITY: {
-    id: 'UTILITY',
-    poolField: 'utilityRewardPool',
-    valueField: 'utility',
-    divisor: GAME_CONSTANTS.rewardPools.utilityDivisor
-  }
-}
 
 class ShopService {
   constructor(db, options = {}) {

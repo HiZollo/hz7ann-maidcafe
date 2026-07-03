@@ -5,6 +5,63 @@ const DEFAULT_SHOPS = [
   { id: 4, name: '極光碎片 Aurea' },
 ]
 
+const GAME_CONSTANTS = {
+  timeZone: 'Asia/Taipei',
+  currency: 'HZC',
+  averageSpend: 100,
+  transferCost: 1000,
+  hospitalCost: 114514,
+  hospitalDays: 3,
+  baseCheckInPower: 1,
+  baseQuestPower: 0.1,
+  rewardPools: {
+    attractionDivisor: 50000,
+    utilityDivisor: 300,
+    depreciation: 0.05
+  },
+  fatigue: {
+    warningThreshold: 75,
+    criticalThreshold: 100,
+    workMultiplier: 5,
+    noWorkRecovery: 25
+  },
+  settlement: {
+    kappa: 5,
+    sigma: 2,
+    steps: 100
+  },
+  configDefaults: {
+    id: 1,
+    k: 5,
+    alpha: 0.5,
+    beta: 2,
+    cTotal: 300,
+    transferBanned: false
+  }
+}
+
+const REWARD_POOL_IDS = {
+  attraction: 'ATTRACTION',
+  utility: 'UTILITY'
+}
+
+const REWARD_POOL_TYPES = {
+  ATTRACTION: {
+    id: 'ATTRACTION',
+    name: '店鋪吸引力',
+    poolField: 'attractionRewardPool',
+    valueField: 'attraction',
+    divisor: GAME_CONSTANTS.rewardPools.attractionDivisor
+  },
+  UTILITY: {
+    id: 'UTILITY',
+    name: '員工利用率',
+    poolField: 'utilityRewardPool',
+    valueField: 'utility',
+    divisor: GAME_CONSTANTS.rewardPools.utilityDivisor
+  }
+}
+
 const SPECIAL_SKILL_IDS = {
   none: 'NONE',
   event: 'EVENT',
@@ -75,39 +132,5 @@ const QUESTS = [
   }
 ]
 
-const GAME_CONSTANTS = {
-  timeZone: 'Asia/Taipei',
-  currency: 'HZC',
-  averageSpend: 100,
-  transferCost: 1000,
-  hospitalCost: 114514,
-  hospitalDays: 3,
-  baseCheckInPower: 1,
-  baseQuestPower: 0.1,
-  rewardPools: {
-    attractionDivisor: 50000,
-    utilityDivisor: 300,
-    depreciation: 0.05
-  },
-  fatigue: {
-    warningThreshold: 75,
-    criticalThreshold: 100,
-    workMultiplier: 5,
-    noWorkRecovery: 25
-  },
-  settlement: {
-    kappa: 5,
-    sigma: 2,
-    steps: 100
-  },
-  configDefaults: {
-    id: 1,
-    k: 5,
-    alpha: 0.5,
-    beta: 2,
-    cTotal: 300,
-    transferBanned: false
-  }
-}
 
-module.exports = { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS, QUESTS }
+module.exports = { DEFAULT_SHOPS, GAME_CONSTANTS, REWARD_POOL_IDS, REWARD_POOL_TYPES, SPECIAL_SKILL_IDS, SPECIAL_SKILLS, QUESTS }

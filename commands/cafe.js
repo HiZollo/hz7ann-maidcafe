@@ -116,26 +116,25 @@ module.exports = {
       .addSeparatorComponents(separator => separator)
       .addActionRowComponents(actionRow =>
         actionRow.setComponents(
-          new ButtonBuilder().setCustomId('game_pool_upgrade-cafe_A').setLabel('提升吸引力').setStyle(ButtonStyle.Success),
-          new ButtonBuilder().setCustomId('game_pool_upgrade-cafe_gamma').setLabel('提升員工利用率').setStyle(ButtonStyle.Success)
+          new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_attraction`).setLabel('提升店鋪吸引力').setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_utility`).setLabel('提升員工利用率').setStyle(ButtonStyle.Success)
         )
       )
       .addActionRowComponents(actionRow =>
         actionRow.setComponents(
-          new ButtonBuilder().setCustomId('game_pool_event-fund_event').setLabel('新活動').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId('game_pool_event-fund_menu').setLabel('新菜單').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId('game_pool_event-fund_uniform').setLabel('新制服').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_event`).setLabel('新活動').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newMenu`).setLabel('新菜單').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newUniform`).setLabel('新制服').setStyle(ButtonStyle.Primary),
           new ButtonBuilder().setCustomId(`game_transfer_${cafeId}`).setLabel('轉生至此店').setStyle(ButtonStyle.Danger).setDisabled(!allowTransfer)
         )
       )
-
 
     interaction.editReply({
       components: [cafeDataContainer],
       flags: MessageFlags.IsComponentsV2
     })
 
-    console.log(cafe)
+
   }
 }
 
