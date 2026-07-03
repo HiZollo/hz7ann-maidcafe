@@ -42,6 +42,39 @@ const SPECIAL_SKILLS = {
   }
 }
 
+const QUESTS = [
+  {
+    id: 'stage_light',
+    name: '點亮舞台',
+    description: '有些舞台上的燈不小心被客人關掉了，店長需要你幫忙把燈全部打開',
+  },
+  {
+    id: 'clean_tables',
+    name: '擦亮大廳餐桌',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  },
+  {
+    id: 'practice_chant',
+    name: '練習萌萌咒語',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  },
+  {
+    id: 'restock_drinks',
+    name: '補滿飲料冰箱',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  },
+  {
+    id: 'welcome_guests',
+    name: '門口迎賓',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  },
+  {
+    id: 'decorate_desserts',
+    name: '裝飾甜點盤',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  }
+]
+
 const GAME_CONSTANTS = {
   timeZone: 'Asia/Taipei',
   currency: 'HZC',
@@ -77,4 +110,4 @@ const GAME_CONSTANTS = {
   }
 }
 
-module.exports = { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS }
+module.exports = { DEFAULT_SHOPS, GAME_CONSTANTS, SPECIAL_SKILL_IDS, SPECIAL_SKILLS, QUESTS }

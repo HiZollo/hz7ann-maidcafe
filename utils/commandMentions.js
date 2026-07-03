@@ -1,5 +1,7 @@
 const commandMentions = {
-  welcome: '/welcome',
+  checkin: '/checkin',
   dashboard: '/dashboard',
+  quest: 'quest',
+  welcome: '/welcome',
 }
 module.exports = { commandMentions }

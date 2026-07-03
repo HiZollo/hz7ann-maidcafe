@@ -1,29 +1,4 @@
-const QUESTS = [
-  {
-    id: 'serve_omurice',
-    name: '送上愛心蛋包飯'
-  },
-  {
-    id: 'clean_tables',
-    name: '擦亮大廳餐桌'
-  },
-  {
-    id: 'practice_chant',
-    name: '練習萌萌咒語'
-  },
-  {
-    id: 'restock_drinks',
-    name: '補滿飲料冰箱'
-  },
-  {
-    id: 'welcome_guests',
-    name: '門口迎賓'
-  },
-  {
-    id: 'decorate_desserts',
-    name: '裝飾甜點盤'
-  }
-]
+const { QUESTS } = require("../constants")
 
 function listQuests() {
   return QUESTS

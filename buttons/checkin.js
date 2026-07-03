@@ -27,7 +27,7 @@ module.exports = {
     const checkedIn = await gm.isPlayerCheckedIn(player);
     if (checkedIn) {
       return await interaction.editReply({
-        components: [getErrorContainer(`${user.username} 今天已經簽到，請使用 ${commandMentions.dashboard} 來開始今天的工作！`)],
+        components: [getErrorContainer(`你今天已經簽到，請使用 ${commandMentions.dashboard} 來開始今天的工作！`)],
         flags: MessageFlags.IsComponentsV2
       });
     }
