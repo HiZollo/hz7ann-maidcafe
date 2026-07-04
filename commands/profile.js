@@ -4,6 +4,7 @@ const { SHOP_ITEMS } = require('../game/catalog/items')
 const { getErrorContainer } = require('../utils/getErrorContainer')
 const { commandMentions } = require('../utils/commandMentions')
 const { toDate } = require('../game/time')
+const { makeProgressBar } = require("../utils/makeProgressBar")
 
 const SPECIAL_PLAYERS = {
   /*****
@@ -136,25 +137,23 @@ function getProfileContainer(user, player, dailyState, role = '女僕') {
     const isHospitalized = player.hospitalizedUntil && toDate() < new Date(player.hospitalizedUntil)
 
     let accentColor = 0xffb6c1
-    let fatigueEmoji = '🟩'
+    let barColor = "GREEN"
 
     if (isHospitalized) {
       accentColor = 0xff0000
     } else if (player.fatigue >= GAME_CONSTANTS.fatigue.criticalThreshold) {
       accentColor = 0x8b0000
-      fatigueEmoji = '🟥'
+      barColor = "RED"
     } else if (player.fatigue >= GAME_CONSTANTS.fatigue.warningThreshold) {
       accentColor = 0xffa500
-      fatigueEmoji = '🟧'
+      barColor = "ORANGE"
     } else if (player.fatigue >= GAME_CONSTANTS.fatigue.criticalThreshold / 2) {
       accentColor = 0xffff00
-      fatigueEmoji = '🟨'
+      barColor = "YELLOW"
     }
 
-    const filledBlocks = Math.min(10, Math.max(0, Math.round(player.fatigue / 10)))
-    const emptyBlocks = 10 - filledBlocks
-    const fatigueBar = fatigueEmoji.repeat(filledBlocks) + '⬛'.repeat(emptyBlocks)
-
+    const fatigueBar = makeProgressBar({ current: player.fatigue, target: GAME_CONSTANTS.fatigue.criticalThreshold, length: 10, color: barColor })
+    
     if (isHospitalized) {
       statusText = `醫院休養中，預計 <t:${~~(player.hospitalizedUntil.getTime()/1000)}:f> 出院`
     } else if (dailyState?.checkedIn) {
@@ -168,7 +167,7 @@ function getProfileContainer(user, player, dailyState, role = '女僕') {
       .addTextDisplayComponents(textDisplay => textDisplay.setContent(`## ${player.username} 的女僕身份證`))
       .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
       .addSectionComponents(section =>
-        section.addTextDisplayComponents(textDisplay => textDisplay.setContent(`- 職業：${role}\n- 隸屬店鋪：${player.shop.name}\n- 資金餘額：${player.hzcBalance} HZC\n- 當前疲勞：\`${fatigueBar}\` ${player.fatigue.toFixed(1)}/100\n- 今日狀態：${statusText}`))
+        section.addTextDisplayComponents(textDisplay => textDisplay.setContent(`- 職業：${role}\n- 隸屬店鋪：${player.shop.name}\n- 資金餘額：${player.hzcBalance} HZC\n- 當前疲勞：${fatigueBar}\n- 今日狀態：${statusText}`))
           .setThumbnailAccessory(thumbnail => thumbnail.setDescription(`${user.username} 的頭像`).setURL(user.displayAvatarURL({ extension: 'png', size: 4096 })))
       )
       .addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Large))
@@ -183,13 +182,16 @@ function getProfileContainer(user, player, dailyState, role = '女僕') {
     
     if (quests.length) {
       const completedQuests = quests.filter(q => q.completed)
-      const completedEmoji = '🟢'
-      const uncompletedEmoji = '⚪'
-      const questBar = completedEmoji.repeat(completedQuests.length) + uncompletedEmoji.repeat(quests.length - completedQuests.length)
+      const unclaimedQuests = quests.filter(q => q.completed && !q.claimed)
+      const questBar = quests.map(q => q.claimed ? "🟢" : q.completed ? "🟡" : "⚪").join("");
 
+      let content = `- 今日任務：${questBar}（${completedQuests.length}/${quests.length} 已完成）`;
+      if (unclaimedQuests.length) {
+        content += "\n    - 你還有任務獎勵尚未領取，快點擊旁邊的按鈕查看！"
+      }
       playerDataContainer.addSeparatorComponents(separator => separator.setSpacing(SeparatorSpacingSize.Large))
       .addSectionComponents(section =>
-        section.addTextDisplayComponents(textDisplay => textDisplay.setContent(`- 今日任務：${questBar}（${completedQuests.length}/${quests.length} 已完成）`))
+        section.addTextDisplayComponents(textDisplay => textDisplay.setContent(content))
           .setButtonAccessory(button =>
             button.setCustomId('game_quest').setLabel('檢視任務進度').setStyle(ButtonStyle.Primary)
           )

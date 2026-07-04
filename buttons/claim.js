@@ -69,7 +69,7 @@ module.exports = {
       claimQuestResponse = apiClaimQuestResponse.data;
       if (!claimQuestResponse.applied) {
         return await interaction.editReply({ 
-          components: [getErrorContainer(`無法簽到，錯誤代碼：${claimQuestResponse.code}`)],
+          components: [getErrorContainer(`無法領取獎勵，錯誤代碼：${claimQuestResponse.code}`)],
           flags: MessageFlags.IsComponentsV2
         });
       }
@@ -91,6 +91,6 @@ function getSuccess(fatigueLevel) {
   return new ContainerBuilder()
     .setAccentColor(0xaaffaa)
     .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent(`## 簽到成功\n${text}`)
+      textDisplay.setContent(`## 領取成功\n${text}`)
     );
 }

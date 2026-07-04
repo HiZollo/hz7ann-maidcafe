@@ -4,6 +4,7 @@ const { getErrorContainer } = require('../utils/getErrorContainer')
 const { commandMentions } = require('../utils/commandMentions')
 const { calculateRawPower, calculateActualPower } = require('../game/services/helpers')
 const { getTaipeiDateKey } = require('../game/time')
+const { makeProgressBar } = require("../utils/makeProgressBar")
 
 module.exports = {
   type: 'CHAT_INPUT',
@@ -86,9 +87,9 @@ module.exports = {
     }
 
     const skillProgressText =
-      `舉辦活動：\n${makeProgressBar(cafe.eventSkillPool, 5000)}\n` +
-      `設計新菜單：\n${makeProgressBar(cafe.menuSkillPool, 7500)}\n` +
-      `訂製新制服：\n${makeProgressBar(cafe.uniformSkillPool, 10000)}\n\n` +
+      `舉辦活動：\n${makeProgressBar({ current: cafe.eventSkillPool, target: 5000 })}\n` +
+      `設計新菜單：\n${makeProgressBar({ current: cafe.menuSkillPool, target: 7500 })}\n` +
+      `訂製新制服：\n${makeProgressBar({ current: cafe.uniformSkillPool, target: 10000 })}\n\n` +
       `狀態：\n${activeSkillText}`
 
     const allowTransfer = !(await interaction.client.gm.getConfig()).transferBanned && player.shopId !== cafeId && !(await interaction.client.gm.isPlayerCheckedIn(player))
@@ -136,12 +137,4 @@ module.exports = {
 
 
   }
-}
-
-function makeProgressBar(current, target, length = 8) {
-  const percentage = Math.min(current / target, 1);
-  const filledLength = Math.round(percentage * length);
-  const emptyLength = length - filledLength;
-  const bar = '⬜'.repeat(filledLength) + '⬛'.repeat(emptyLength);
-  return `\`${bar}\` **${(percentage * 100).toFixed(0)}%** (${current}/${target})`;
 }

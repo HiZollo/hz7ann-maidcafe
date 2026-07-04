@@ -5,6 +5,7 @@ const { commandMentions } = require('../utils/commandMentions');
 const { fatigueCheck } = require("../utils/fatigueCheck");
 const { getQuest } = require("../game/catalog/quests");
 const { autoSpacing } = require("../utils/spacing");
+const { makeProgressBar } = require("../utils/makeProgressBar");
 
 module.exports = {
   type: 'CHAT_INPUT',
@@ -59,8 +60,13 @@ function getQuestList(player, quests) {
     const quest = getQuest(playerQuest.questId);
     const emoji = playerQuest.claimed ? "\\🟢" : playerQuest.completed ? "\\🟡" : "\\⚪";
 
+    const current = playerQuest.completed ? (quest.targetProgress ?? 1) : (playerQuest.progress ?? 0);
+    const target = quest.targetProgress ?? 1;
+    const color = playerQuest.claimed ? "GREEN" : playerQuest.completed ? "YELLOW" : "WHITE";
+    const content = `**${emoji} ${quest.name}**\n${makeProgressBar({ current, target, length: 10, color })}\n${quest.description}`;
+
     return new SectionBuilder()
-      .addTextDisplayComponents(textDisplay => textDisplay.setContent(`**${emoji} ${quest.name}**\n${quest.description}`))
+      .addTextDisplayComponents(textDisplay => textDisplay.setContent(content))
       .setButtonAccessory(button => button
         .setCustomId(`game_claim_${player.id}_${playerQuest.questId}`)
         .setStyle(playerQuest.completed ? ButtonStyle.Primary : ButtonStyle.Secondary)
@@ -82,3 +88,4 @@ function getQuestList(player, quests) {
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(`### 任務進度（${completedQuests.length}/${quests.length} 已完成）`))
     .addSectionComponents(...questSections);
 }
+
