@@ -3,6 +3,7 @@ const { GAME_CONSTANTS } = require('../game/constants')
 const { SHOP_ITEMS } = require('../game/catalog/items')
 const { getErrorContainer } = require('../utils/getErrorContainer')
 const { commandMentions } = require('../utils/commandMentions')
+const { toDate } = require('../game/time')
 
 const SPECIAL_PLAYERS = {
   /*****
@@ -132,7 +133,7 @@ module.exports = {
 }
 
 function getProfileContainer(user, player, dailyState, role = '女僕') {
-    const isHospitalized = player.hospitalizedUntil && now < new Date(player.hospitalizedUntil)
+    const isHospitalized = player.hospitalizedUntil && toDate() < new Date(player.hospitalizedUntil)
 
     let accentColor = 0xffb6c1
     let fatigueEmoji = '🟩'
