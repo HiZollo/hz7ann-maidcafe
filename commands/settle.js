@@ -14,7 +14,7 @@ module.exports = {
   }],
   devOnly: true,
   async execute(interaction) {
-    if (!interaction.deferred) interaction.deferReply()
+    if (!interaction.deferred) await interaction.deferReply()
 
     const dateKey = interaction.options.getString('date-key') ?? getPreviousTaipeiDateKey()
 
@@ -23,11 +23,12 @@ module.exports = {
     if (!apiResponse.ok) {
       console.error(apiResponse.error)
       return interaction.editReply({
-        component: [getErrorContainer(apiResponse.error.message)],
+        components: [getErrorContainer(apiResponse.error.message)],
         flags: MessageFlags.IsComponentsV2
       })
     }
 
+    interaction.editReply(`${dateKey} 結算完成`)
     interaction.client.broadcast.settlement(apiResponse.data)
     interaction.client.broadcast.hospitalizedBill(apiResponse.data)
 
