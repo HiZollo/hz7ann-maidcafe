@@ -42,7 +42,7 @@ module.exports = {
       });
     }
 
-    const gameResult = await startGame(interaction);
+    const gameResult = await startGame(interaction, player.shopId);
 
     if (gameResult === "TIME") {
       return interaction.followUp({
@@ -75,43 +75,47 @@ module.exports = {
 /**
  * @param {CommandInteraction} interaction 
  */
-async function startGame(interaction) {
-  const round1Result = await startRound({ interaction, round: 1, nRow: 4, length: 5, prepareTimeS: 5, timeS: 11 });
+async function startGame(interaction, shopId) {
+  const round1Result = await startRound({ interaction, shopId, round: 1, length: 5, memorizeTimeS: 3, timeS: 11 });
   if (round1Result !== "SUCCESS") return round1Result;
 
-  const round2Result = await startRound({ interaction, round: 2, nRow: 5, length: 6, prepareTimeS: 6, timeS: 10 });
+  const round2Result = await startRound({ interaction, shopId, round: 2, length: 6, memorizeTimeS: 3, timeS: 10 });
   if (round2Result !== "SUCCESS") return round2Result;
 
-  const round3Result = await startRound({ interaction, round: 3, nRow: 5, length: 7, prepareTimeS: 7, timeS: 9 });
+  const round3Result = await startRound({ interaction, shopId, round: 3, length: 7, memorizeTimeS: 3, timeS: 9 });
   if (round3Result !== "SUCCESS") return round3Result;
 
-  const round4Result = await startRound({ interaction, round: 4, nRow: 6, length: 8, prepareTimeS: 8, timeS: 8 });
+  const round4Result = await startRound({ interaction, shopId, round: 4, length: 8, memorizeTimeS: 3, timeS: 8 });
   if (round4Result !== "SUCCESS") return round4Result;
 
-  const round5Result = await startRound({ interaction, round: 5, nRow: 6, length: 9, prepareTimeS: 9, timeS: 7 });
+  const round5Result = await startRound({ interaction, shopId, round: 5, length: 9, memorizeTimeS: 3, timeS: 7 });
   return round5Result;
 }
 
-async function startRound({ interaction, round, nRow, length, prepareTimeS, timeS }) {
-  const sequence = randomSequence(nRow * 5, length);
+async function startRound({ interaction, shopId, round, length, memorizeTimeS, timeS }) {
+  const sequence = randomSequence(shopId, length);
   const tasks = randomTasks(length);
-  let expireTimestamp = ~~(Date.now() / 1000) + prepareTimeS;
 
-  const content = `
+  let message;
+  for (let i = 0; i < length; i++) {
+    const n = sequence[i];
+    const content = `
 ## 第 ${round}/5 輪
-以下是客人需要的服務，你需要記得桌次順序並在 <t:${expireTimestamp}:R> 完成服務：
-${sequence.map((n, i) => `${i}. ${tasks[i].replace("^", `${n} 號桌`).replace("%", ` ${n} 號桌`).replace("$", ` ${n} 號桌`)}`).join("\n")}
+接下來會依序出現客人需要的服務，你需要記得桌次順序並依序點擊按鈕完成服務：
+- 服務 ${i+1}/${length}：${tasks[i].replace("^", `${n} 桌`).replace("%", ` ${n} 桌`).replace("$", ` ${n} 桌`)}
 `;
+    message = await interaction.editReply({
+      components: [getGameContainer(content, 0)],
+      flags: MessageFlags.IsComponentsV2
+    });
+    await sleep(memorizeTimeS * 1000);
+  }
 
-  const message = await interaction.editReply({
-    components: [getGameContainer(content, 0)],
-    flags: MessageFlags.IsComponentsV2
-  });
-  await sleep(prepareTimeS * 1000);
+  await sleep(1_000);
 
   expireTimestamp = ~~(Date.now() / 1000) + timeS;
   await interaction.editReply({
-    components: [getGameContainer(`## 第 ${round}/5 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`, nRow)],
+    components: [getGameContainer(`## 第 ${round}/5 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`, shopId)],
     flags: MessageFlags.IsComponentsV2
   });
 
@@ -123,16 +127,15 @@ ${sequence.map((n, i) => `${i}. ${tasks[i].replace("^", `${n} 號桌`).replace("
       },
       time: timeS * 1000,
       componentType: ComponentType.Button
-    }).then(int => parseInt(int.customId.substring("serve_".length))).catch(() => {});
+    }).then(int => int.customId.substring("serve_".length)).catch(() => {});
 
-    console.log(response, sequence[i]);
     if (!response) return "TIME";
     if (response !== sequence[i]) return "ORDER";
 
     const expireTimestamp = ~~(Date.now() / 1000) + timeS;
     const content = `## 第 ${round}/5 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`;
     await message.edit({
-      components: [getGameContainer(content, nRow)],
+      components: [getGameContainer(content, shopId)],
       flags: MessageFlags.IsComponentsV2
     });
   }
@@ -140,15 +143,9 @@ ${sequence.map((n, i) => `${i}. ${tasks[i].replace("^", `${n} 號桌`).replace("
   return "SUCCESS";
 }
 
-const tables = Array.from({ length: 40 }, (_, i) => i+1);
-function randomSequence(maxNum, length) {
-  shuffle(tables);
-  const ret = [];
-  for (const table of tables) {
-    if (table <= maxNum) ret.push(table);
-    if (ret.length === length) break;
-  }
-  return ret;
+function randomSequence(shopId, length) {
+  shuffle(tables[shopId]);
+  return tables[shopId].slice(0, length);
 }
 
 const tasks = [
@@ -161,22 +158,14 @@ function randomTasks(length) {
   return tasks.slice(0, length);
 }
 
-function getGameContainer(content, nRow) {
-  const actionRows = Array(nRow).fill().map((_, i) => {
-    return new ActionRowBuilder()
-    .addComponents(Array(5).fill().map((_, j) => new ButtonBuilder()
-      .setCustomId(`serve_${i*5+j+1}`).setStyle(ButtonStyle.Primary).setLabel(`${i*5+j+1}`)
-    ))}
-  );
-
+function getGameContainer(content, shopId) {
   return new ContainerBuilder()
     .setAccentColor(0xaaffaa)
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(`## 🌟 桌邊服務`))
     .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(content))
-    .addActionRowComponents(actionRows);
+    .addActionRowComponents(buttons[shopId] ?? []);
 }
-
 
 function getSuccessContainer(content) {
   return new ContainerBuilder()
@@ -185,3 +174,52 @@ function getSuccessContainer(content) {
     .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
     .addTextDisplayComponents(textDisplay => textDisplay.setContent(content));
 }
+
+const layouts = [
+   null, 
+  [
+    [ "1",   "2",   "3",   "4",   "5"],
+    [ "6",   "7",   "8",   "9",  "10"],
+    ["11",  "12",  null,  "13",  "14"],
+    ["15",  "16",  null,  "17",  "18"],
+    ["19",  "20",  "21",  "22",  "23"],
+    ["24",  "25",  "26",  "27",  "28"],
+  ], [
+    [ "1",   "2",   "3",   "4",   "5"],
+    [ "6",   "7",   "8",   "9",  "10"],
+    ["11",  "12",  "13",  "14",  "15"],
+    ["16",  "17",  "18",  "19",  "20"],
+    ["21",  "22",  "23",  "24",  "25"],
+    ["26",  "27",  "28",  "29",  "30"],
+  ], [
+    ["A1",  "A2",  "A3",  "A4",  "A5"],
+    ["A6",  "A7",  "A8",  "A9", "A10"],
+    ["B1",  "B2",  "B3",  "B4",  "B5"],
+    ["B6",  "B7",  "B8",  "B9", "B10"],
+    ["C1",  "C2",  "C3",  "C4",  "C5"],
+    ["C6",  "C7",  "C8",  "C9", "C10"],
+  ], [
+    ["A1",  "A2",  "A3",  "A4",  "A5"],
+    ["A6",  null,  "A7",  null,  "A8"],
+    ["B1",  "B2",  "B3",  "B4",  "B5"],
+    ["B6",  "B7",  "B8",  "B9", "B10"],
+    ["C1",  null,  "C2",  null,  "C3"],
+    ["C4",  "C5",  "C6",  "C7",  "C8"],
+  ]
+];
+
+const tables = layouts.map(layout => layout?.flat().filter(t => t));
+
+const buttons = layouts.map(layout => {
+  if (!layout) return null;
+  return layout.map((row, i) => new ActionRowBuilder()
+    .addComponents(row.map((table, j) => {
+      if (!table) return new ButtonBuilder().setCustomId(`serve_empty_${i}_${j}`).setStyle(ButtonStyle.Secondary).setLabel("\u200b").setDisabled(true);
+      const style = 
+        table.startsWith("A") ? ButtonStyle.Primary :
+        table.startsWith("B") ? ButtonStyle.Success :
+        table.startsWith("C") ? ButtonStyle.Danger  : ButtonStyle.Primary;
+      return new ButtonBuilder().setCustomId(`serve_${table}`).setStyle(style).setLabel(table);
+    })
+  ))
+});
