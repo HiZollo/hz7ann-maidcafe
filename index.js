@@ -3,6 +3,7 @@ const { readdirSync } = require('fs')
 const { PrismaClient } = require('./generated/prisma/client.js')
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
 const { MaidCafeGM } = require('./game/maid-cafe-gm.js')
+const { initSettlementCron } = require('./utils/settlement-cron')
 require('dotenv').config()
 
 const client = new Client({
@@ -44,6 +45,7 @@ loadCommands(client.commands)
 
 client.on('clientReady', async () => {
   await client.gm.initializeGame()
+  client.settlementCron = initSettlementCron(client)
   console.log(`${client.user.tag} 已登入！`)
 })
 
