@@ -111,29 +111,14 @@ const QUESTS = [
     description: '身為一個女僕，節奏感與反應速度是非常重要的，店長需要你表演一場精彩的舞蹈',
   },
   {
-    id: 'practice_chant',
-    name: '練習萌萌咒語',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
-  },
-  {
-    id: 'restock_drinks',
-    name: '補滿飲料冰箱',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
-  },
-  {
-    id: 'welcome_guests',
-    name: '門口迎賓',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
-  },
-  {
-    id: 'decorate_desserts',
-    name: '裝飾甜點盤',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+    id: 'shake',
+    name: '調配飲料',
+    description: '女僕特調是咖啡廳中最經典的飲品，為了滿足客人挑惕的味蕾，你必須配置一杯甜度恰當的女僕特調',
   },
   {
     id: 'send_30_messages',
     name: '和大家聊天',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION'.
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
     targetProgress: 30,
     cooldownMs: 2 * 60e3
   }

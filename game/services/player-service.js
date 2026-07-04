@@ -215,11 +215,11 @@ class PlayerService {
     await this.db.$transaction(async (transaction) => {
       const dailyState = await transaction.playerDailyState.findUnique({
         where: {
-          playerId_dateKey: { input.playerId, dateKey }
+          playerId_dateKey: { playerId: input.playerId, dateKey }
         },
         include: {
           quests: {
-            where: { input.questId, completed: false }
+            where: { questId: input.questId, completed: false }
           }
         }
       })
@@ -231,7 +231,7 @@ class PlayerService {
 
       if (lastTriggered && (now - lastTriggered < quest.cooldownMs)) return
 
-      const nextProgress = assignment.progress + 1
+      const nextProgress = assignment.progress + (input.increment ?? 1)
       const isCompleted = nextProgress >= quest.targetProgress
 
       await transaction.dailyQuestAssignment.update({
