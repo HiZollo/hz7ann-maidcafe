@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const util = require('node:util')
 
 require('dotenv').config()
-const  { TOKEN } = process.env
+const { TOKEN, DEV_GUILD_ID } = process.env
 
 const command_type_resolve = {
   "CHAT_INPUT": 1,
@@ -26,6 +26,7 @@ const option_type_resolve = {
 
 const GuildId = process.argv[2]
 const commands = []
+const devCommands = []
 
 const commandFiles = fs.readdirSync('./commands').filter(file => file.endsWith('.js'))
 
@@ -43,12 +44,20 @@ for (const file of commandFiles) {
     makeOptions(data.options, command.options)
   }
 
-  commands.push(data)
+  if (command.devOnly) {
+    devCommands.push(data)
+  } else {
+    commands.push(data)
+  }
 }
 
-const data = JSON.stringify(commands)
+const commandsData = JSON.stringify(commands)
+deploy(TOKEN, commandsData, GuildId)
 
-deploy(TOKEN, data, GuildId)
+if (devCommands.length) {
+  const devCommandsData = JSON.stringify(devCommands)
+  deploy(TOKEN, devCommandsData, DEV_GUILD_ID)
+}
 
 async function deploy(token, commandData, guild) {
   const { id } = await getDataByToken(token)

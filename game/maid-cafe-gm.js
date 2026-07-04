@@ -32,6 +32,10 @@ class MaidCafeGM {
     return this.config.getConfig()
   }
 
+  resetConfig(input) {
+    return this.config.resetConfig(input)
+  }
+
   updateConfig(input) {
     return this.config.updateConfig(input)
   }
