@@ -47,12 +47,6 @@ client.on('clientReady', async () => {
   console.log(`${client.user.tag} 已登入！`)
 })
 
-client.on('messageCreate', async message => {
-  if (message.author.bot) return;
-  if (!["572733182412193794", "784971366675775539", "1244596817174462564"].includes(message.channel.id)) return;
-  client.gm.progressQuest({ playerId: message.author.id, questId: "send_50_messages" });
-});
-
 client.on('interactionCreate', interaction => {
   if (interaction.isCommand()) return commandHandler(interaction)
   if (interaction.isButton()) return buttonHandler(interaction)

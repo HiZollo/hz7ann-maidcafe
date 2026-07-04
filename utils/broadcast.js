@@ -31,7 +31,7 @@ module.exports = {
 function buildSettlementAnnouncement({ dateKey, config, shops, players, idlePlayers, snapshopts }) {
   const shopContainer = new ContainerBuilder()
     .setAccentColor(0xffb6c1)
-    .addTextDisplayComponents(textDisplay => textDisplay.setContent(`# 📅 每日營業結算報告 ‧ ${dateKey}`))
+    .addTextDisplayComponents(textDisplay => textDisplay.setContent(`# 📅 每日營業結算報告・${dateKey}`))
     .addSeparatorComponents(separator => separator)
   
   shops.forEach((shopInput, i) => {
@@ -44,7 +44,7 @@ function buildSettlementAnnouncement({ dateKey, config, shops, players, idlePlay
         section.addTextDisplayComponents(textDisplay =>
           textDisplay.setContent(`## ${name}\n- 本日店休，無人出勤`)
         ).setButtonAccessory(button =>
-          button.setCustomId(`game_settledetail_${dateKey}_${shopInput.shop.id}`).setLabel('結算詳細資訊').setStyle(ButtonStyle.Secondary)
+          button.setCustomId(`game_settlement-details_${dateKey}_${shopInput.shop.id}`).setLabel('結算詳細資訊').setStyle(ButtonStyle.Secondary)
         )
       )
       return 
@@ -59,7 +59,7 @@ function buildSettlementAnnouncement({ dateKey, config, shops, players, idlePlay
                               `- 平均消費：${shopInput.averageSpend} HZC\n` +
                               `- 使用的集資加成：${skillName}\n`)
       ).setButtonAccessory(button =>
-        button.setCustomId(`game_settledetail_${dateKey}_${shopInput.shop.id}`).setLabel('結算詳細資訊').setStyle(ButtonStyle.Secondary)
+        button.setCustomId(`game_settlement-details_${dateKey}_${shopInput.shop.id}`).setLabel('結算詳細資訊').setStyle(ButtonStyle.Secondary)
       )
     )
   })
