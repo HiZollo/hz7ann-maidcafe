@@ -163,6 +163,8 @@ function buildPlayerWorkResults(workingStates) {
 
     return {
       playerId: dailyState.playerId,
+      username: dailyState.player.username,
+      balanceBefore: dailyState.player.hzcBalance,
       shopId: dailyState.shopId,
       rawPower,
       actualPower,

@@ -29,6 +29,7 @@ module.exports = {
     }
 
     interaction.client.broadcast.settlement(apiResponse.data)
+    interaction.client.broadcast.hospitalizedBill(apiResponse.data)
 
   }
 }
