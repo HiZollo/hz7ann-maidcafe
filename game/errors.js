@@ -9,7 +9,7 @@ class GameApiError extends Error {
 
 class PlayerHospitalizedError extends GameApiError {
   constructor(player, now) {
-    super('玩家目前住院中，不能執行任何非查詢操作。', 'PLAYER_HOSPITALIZED', {
+    super('你目前正在醫院休養中，在醫院休養的這幾天建議你好好思考你對自己做了什麼好事，以及這麼拚命的意義', 'PLAYER_HOSPITALIZED', {
       playerId: player.id,
       hospitalizedUntil: player.hospitalizedUntil,
       now
