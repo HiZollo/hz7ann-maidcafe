@@ -4,6 +4,7 @@ const { PrismaClient } = require('./generated/prisma/client.js')
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
 const { MaidCafeGM } = require('./game/maid-cafe-gm.js')
 const { initSettlementCron } = require('./utils/settlement-cron')
+const { CHANT_LIST } = require('./game/constants.js')
 require('dotenv').config()
 
 const client = new Client({
@@ -52,7 +53,13 @@ client.on('clientReady', async () => {
 client.on('messageCreate', async message => {
   if (message.author.bot) return;
   if (!["572733182412193794", "784971366675775539", "1244596817174462564"].includes(message.channel.id)) return;
+
   client.gm.progressQuest({ playerId: message.author.id, questId: "send_messages" });
+  
+  const matchingChant = Object.entries(CHANT_LIST).find(([k, v]) => v.chants.includes(message.content));
+  if (matchingChant) {
+    client.gm.progressQuest({ playerId: message.author.id, questId: `chant-${matchingChant[0]}` });
+  }
 });
 
 client.on('interactionCreate', interaction => {
