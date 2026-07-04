@@ -70,14 +70,24 @@ module.exports = {
 }
 
 function getSuccess(fatigueLevel) {
-  const text = 
+  const title = 
     fatigueLevel === "safe" ? "你開始了美好的一天" :
     fatigueLevel === "warning" ? "你開始了疲憊的一天" :
     "你開始了過勞的一天⋯⋯";
 
+  const description= 
+    fatigueLevel === "safe" ? "店長已經把今天的交辦事項發派給你囉！今天也要用最燦爛的笑容迎接主人與大小姐們！" :
+    fatigueLevel === "warning" ? "店長已經把交辦事項準備好了。雖然身體有些沉重，但打起精神吧，主人與大小姐們看到你一定會很開心的！" :
+    "店長已經把交辦事項發派給你。你的眼皮無比沉重，連勉強維持微笑都顯得力不從心，今天的狀態似乎有些不對勁......";
+
+  const accentColor = 
+    fatigueLevel === "safe" ? 0xaaffaa :
+    fatigueLevel === "warning" ? 0xffa500 :
+    0xff3333;
+
   return new ContainerBuilder()
-    .setAccentColor(0xaaffaa)
+    .setAccentColor(accentColor)
     .addTextDisplayComponents(textDisplay => 
-      textDisplay.setContent(`## 簽到成功\n${text}`)
+      textDisplay.setContent(`## ${title}\n${description}`)
     );
 }
