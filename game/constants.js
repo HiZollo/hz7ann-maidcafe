@@ -129,6 +129,13 @@ const QUESTS = [
     id: 'decorate_desserts',
     name: '裝飾甜點盤',
     description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+  },
+  {
+    id: 'send_30_messages',
+    name: '和大家聊天',
+    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION'.
+    targetProgress: 30,
+    cooldownMs: 2 * 60e3
   }
 ]
 

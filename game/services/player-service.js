@@ -206,6 +206,46 @@ class PlayerService {
     return !!todayDailyState.dailyState?.checkedIn
   }
 
+  async progressQuest(input) {
+    const now = toDate(input.now)
+    const dateKey = input.dateKey ?? getTaipeiDateKey(now)
+    const quest = getQuest(input.questId)
+    if (!quest || !quest.targetProgress) return
+
+    await this.db.$transaction(async (transaction) => {
+      const dailyState = await transaction.playerDailyState.findUnique({
+        where: {
+          playerId_dateKey: { input.playerId, dateKey }
+        },
+        include: {
+          quests: {
+            where: { input.questId, completed: false }
+          }
+        }
+      })
+
+      if (!dailyState || !dailyState.checkedIn || dailyState.quests.length === 0) return
+
+      const assignment = dailyState.quests[0]
+      const lastTriggered = assignment.lastTriggeredAt ? new Date(assignment.lastTriggeredAt) : null
+
+      if (lastTriggered && (now - lastTriggered < quest.cooldownMs)) return
+
+      const nextProgress = assignment.progress + 1
+      const isCompleted = nextProgress >= quest.targetProgress
+
+      await transaction.dailyQuestAssignment.update({
+        where: { id: assignment.id },
+        data: {
+          progress: nextProgress,
+          lastTriggeredAt: now,
+          completed: isCompleted,
+          completedAt: isCompleted ? now : null
+        }
+      })
+    })
+  }
+
   async completeQuest(input) {
     const now = toDate(input.now)
     const dateKey = input.dateKey ?? getTaipeiDateKey(now)

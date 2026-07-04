@@ -83,15 +83,17 @@ model PlayerDailyState {
 }
 
 model DailyQuestAssignment {
-  id          String           @id @default(cuid())
-  stateId     String
-  state       PlayerDailyState @relation(fields: [stateId], references: [id], onDelete: Cascade)
-  questId     String
-  claimed     Boolean          @default(false)
-  completed   Boolean          @default(false)
-  claimedAt   DateTime?
-  completedAt DateTime?
-  createdAt   DateTime         @default(now())
+  id              String           @id @default(cuid())
+  stateId         String
+  state           PlayerDailyState @relation(fields: [stateId], references: [id], onDelete: Cascade)
+  questId         String
+  progress        Int              @default(0)
+  lastTriggeredAt DateTime?
+  claimed         Boolean          @default(false)
+  completed       Boolean          @default(false)
+  claimedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime         @default(now())
 
   @@unique([stateId, questId])
 }
