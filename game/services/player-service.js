@@ -60,6 +60,9 @@ class PlayerService {
           username: input.username,
           hzcBalance: startingBalance,
           shopId: input.shopId
+        },
+        include: {
+          shop: true,
         }
       })
 
