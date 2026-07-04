@@ -122,9 +122,9 @@ module.exports = {
       )
       .addActionRowComponents(actionRow =>
         actionRow.setComponents(
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_event`).setLabel('新活動').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newMenu`).setLabel('新菜單').setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newUniform`).setLabel('新制服').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_event`).setLabel('新活動').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newMenu`).setLabel('新菜單').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
+          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newUniform`).setLabel('新制服').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
           new ButtonBuilder().setCustomId(`game_transfer_${cafeId}`).setLabel('轉生至此店').setStyle(ButtonStyle.Danger).setDisabled(!allowTransfer)
         )
       )
