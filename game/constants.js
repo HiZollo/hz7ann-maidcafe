@@ -113,14 +113,14 @@ const QUESTS = [
   {
     id: 'shake',
     name: '調配飲料',
-    description: '女僕特調是咖啡廳中最經典的飲品，為了滿足客人挑惕的味蕾，你必須配置一杯甜度恰當的女僕特調',
+    description: '女僕特調是咖啡廳中最經典的飲品，為了滿足客人的個人喜好，你必須幫這杯飲料注入客人想要的魔力值',
   },
   {
-    id: 'send_30_messages',
+    id: 'send_50_messages',
     name: '和大家聊天',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
-    targetProgress: 30,
-    cooldownMs: 2 * 60e3
+    description: '活潑的女僕最受大家歡迎了，',
+    targetProgress: 50,
+    cooldownMs: 60e3
   }
 ]
 

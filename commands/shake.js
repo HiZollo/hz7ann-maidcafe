@@ -9,7 +9,7 @@ const { autoSpacing } = require("../utils/spacing");
 module.exports = {
   type: 'CHAT_INPUT',
   name: 'shake',
-  description: '製作一杯甜度恰當的女僕特調',
+  description: '製作一杯指定魔力值的女僕特調',
   /**
    * 
    * @param {CommandInteraction} interaction 
@@ -58,16 +58,16 @@ module.exports = {
     }
 
     return interaction.editReply({
-      components: [getSuccessContainer(`恭喜你成功配置出客人要求的甜度，快使用 ${commandMentions.quest} 查看你的任務進度`)],
+      components: [getSuccessContainer(`恭喜你成功注入了客人指定的魔力值，快使用 ${commandMentions.quest} 查看你的任務進度`)],
       flags: MessageFlags.IsComponentsV2
     });
   }
 }
 
 const actions = [
-  { name: "加水", description: "加水讓甜度稀釋六倍", action: (a) => (~~(a / 6)) % 100 },
-  { name: "加糖", description: "加糖讓甜度提高七倍", action: (a) => (a * 7) % 100 },
-  { name: "搖晃", description: "搖晃讓甜度位數對調", action: (a) => ((a % 10) * 10 + ~~(a / 10)) % 100 },
+  { name: "靜置", description: "讓魔力降低六倍", action: (a) => (~~(a / 6)) % 100 },
+  { name: "施法", description: "讓魔力提高七倍", action: (a) => (a * 7) % 100 },
+  { name: "搖晃", description: "讓魔力位數對調", action: (a) => ((a % 10) * 10 + ~~(a / 10)) % 100 },
 ];
 
 /**
@@ -119,11 +119,11 @@ function initializeTarget(init) {
 
 function getGameContainer(target, score) {
   const content = `
-客人想要一杯甜度是 **${target}**/100 分糖的女僕特調
-目前的甜度是 \`${score}\`/100
+客人想要一杯魔力值是 **${target}** 的女僕特調
+目前的魔力值是 \`${score}\`
 ### 操作
-${actions.map(({ description }) => `- ${description}`).join("\n")}
-- 為了不讓客人得糖尿病，甜度如果太高，飲料機會主動幫你稀釋
+${actions.map(({ name, description }) => `- ${name}：${description}`).join("\n")}
+- 注意，魔力值只要超過 100 就會以 100 為單位直接溢出
 `;
   return new ContainerBuilder()
     .setAccentColor(0xaaffaa)
