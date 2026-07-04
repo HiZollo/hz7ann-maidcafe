@@ -1,4 +1,4 @@
-const { Client, Collection, EmbedBuilder, MessageFlags, GatewayIntentBits, ButtonInteraction } = require('discord.js')
+const { Client, Collection, EmbedBuilder, MessageFlags, GatewayIntentBits, ButtonInteraction, WebhookClient } = require('discord.js')
 const { readdirSync } = require('fs')
 const { PrismaClient } = require('./generated/prisma/client.js')
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
@@ -26,7 +26,7 @@ client.db = new PrismaClient({
 
 client.buttons = new Collection()
 client.commands = new Collection()
-// client.broadcast = require('./utils/broadcast.js')
+client.broadcast = require('./utils/broadcast.js')
 
 client.gm = new MaidCafeGM(client.db)
 
