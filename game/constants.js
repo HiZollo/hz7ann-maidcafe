@@ -106,9 +106,9 @@ const QUESTS = [
     description: '有些舞台上的燈不小心被客人關掉了，店長需要你幫忙把燈全部打開',
   },
   {
-    id: 'clean_tables',
-    name: '擦亮大廳餐桌',
-    description: 'DESCRIPTIONDESCRIPTIONDESCRIPTION',
+    id: 'perform',
+    name: '舞蹈表演',
+    description: '身為一個女僕，節奏感與反應速度是非常重要的，店長需要你表演一場精彩的舞蹈',
   },
   {
     id: 'practice_chant',
