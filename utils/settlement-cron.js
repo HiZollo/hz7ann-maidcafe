@@ -12,7 +12,6 @@ function dirError(input) {
 }
 
 function initSettlementCron(client) {
-  console.log(GAME_CONSTANTS.timeZone)
   return new Cron('0 0 0 * * *', { timezone: GAME_CONSTANTS.timeZone }, async () => {
     console.log('[Cron] Settlement start......')
 

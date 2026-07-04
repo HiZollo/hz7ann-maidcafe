@@ -31,27 +31,32 @@ module.exports = {
     }
 
     return interaction.editReply({
-      components: [buildSettlementDetails(snapshot)],
+      components: [buildSettlementDetails(snapshot, interaction.user.id)],
       flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2
     })
 
   }
 }
 
-function buildSettlementDetails(snapshot) {
+function buildSettlementDetails(snapshot, playerId) {
   const playerCount = snapshot.playerCount
   const totalRawPower = roundToNDecimal(snapshot.totalRawPower, 4)
   const totalActualPower = roundToNDecimal(snapshot.totalActualPower, 6)
   const attractionApplied = roundToNDecimal(snapshot.attractionApplied, 5)
   const utilityApplied = roundToNDecimal(snapshot.utilityApplied, 5)
   const averageSpend = snapshot.averageSpend
-  const marketShare = roundToNDecimal(100 * snapshot.marketShare, 4)
+  const marketShare = roundToNDecimal(100 * snapshot.marketShare, 2)
   const gammaPrime = roundToNDecimal(snapshot.gammaPrime, 5)
   const kEffective = roundToNDecimal(snapshot.kEffective)
   const efficiency = roundToNDecimal(snapshot.efficiency)
   const expectedCustomers = roundToNDecimal(snapshot.expectedCustomers)
   const actualCustomers = roundToNDecimal(snapshot.actualCustomers)
-  const error = snapshot.expectedCustomers > 0 ? roundToNDecimal(100 * (snapshot.actualCustomers- snapshot.expectedCustomers)/snapshot.expectedCustomers, 2) : 0
+  const error = snapshot.expectedCustomers > 0 ? new Big(snapshot.actualCustomers)
+      .minus(snapshot.expectedCustomers)
+      .div(snapshot.expectedCustomers)
+      .times(100)
+      .round(2, Big.roundHalfUp)
+      .toNumber() : 0
   const revenue = snapshot.revenue
  
   const shopContainer = new ContainerBuilder()
@@ -73,7 +78,14 @@ function buildSettlementDetails(snapshot) {
     .addTextDisplayComponents(textDisplay =>
       textDisplay.setContent(`總營收：${revenue} HZC`)
     )
-  
+
+  const playerSnapshot = snapshot.players.find(playerSnapshot => playerSnapshot.playerId === playerId)
+  if (playerSnapshot) {
+    shopContainer.addSeparatorComponents(separator => separator)
+      .addTextDisplayComponents(textDisplay =>
+        textDisplay.setContent(`### 你的貢獻\n- 人力值（帳面）：${playerSnapshot.rawPower}\n- 人力值（實際）：${playerSnapshot.actualPower}\n- 薪水：${playerSnapshot.salary} HZC`)
+      )
+  }
 
   return shopContainer
 }
