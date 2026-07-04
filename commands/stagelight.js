@@ -49,11 +49,11 @@ module.exports = {
       });
     }
 
-    const apiCompleteQuestResponse = await gm.controller.completeQuest({ playerId: player.id, questId: "stage_light" });
-    if (!apiCompleteQuestResponse.ok) {
+    const apiQuestResponse = await gm.controller.progressQuest({ playerId: player.id, questId: "stagelight" });
+    if (!apiQuestResponse.ok) {
       return await interaction.editReply({
-        components: [getSuccessContainer(`雖然${apiCompleteQuestResponse.error.message}，店長還是由衷感謝你無私的貢獻`)],
-        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
+        components: [getSuccessContainer(`錯誤訊息：${apiQuestResponse.error.message ?? "[空白]"}`)],
+        flags: MessageFlags.IsComponentsV2
       });
     }
 

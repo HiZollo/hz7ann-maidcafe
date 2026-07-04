@@ -177,7 +177,8 @@ class PlayerService {
       await transaction.dailyQuestAssignment.createMany({
         data: assignedQuests.map(quest => ({
           stateId: state.id,
-          questId: quest.id
+          questId: quest.id,
+          amount: quest.amount
         }))
       })
 
@@ -210,7 +211,7 @@ class PlayerService {
     const now = toDate(input.now)
     const dateKey = input.dateKey ?? getTaipeiDateKey(now)
     const quest = getQuest(input.questId)
-    if (!quest || !quest.targetProgress) return
+    if (!quest) return
 
     await this.db.$transaction(async (transaction) => {
       const dailyState = await transaction.playerDailyState.findUnique({
@@ -232,7 +233,7 @@ class PlayerService {
       if (lastTriggered && (now - lastTriggered < quest.cooldownMs)) return
 
       const nextProgress = assignment.progress + (input.increment ?? 1)
-      const isCompleted = nextProgress >= quest.targetProgress
+      const isCompleted = nextProgress >= assignment.amount
 
       await transaction.dailyQuestAssignment.update({
         where: { id: assignment.id },

@@ -1,5 +1,6 @@
 /**
  * Shuffles the array in-place.
+ * @template T
  * @param {T[]} array 
  * @returns {T[]}
  */

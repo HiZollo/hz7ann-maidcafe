@@ -60,8 +60,8 @@ function getQuestList(player, quests) {
     const quest = getQuest(playerQuest.questId);
     const emoji = playerQuest.claimed ? "\\🟢" : playerQuest.completed ? "\\🟡" : "\\⚪";
 
-    const current = playerQuest.completed ? (quest.targetProgress ?? 1) : (playerQuest.progress ?? 0);
-    const target = quest.targetProgress ?? 1;
+    const current = playerQuest.completed ? (playerQuest.amount ?? 1) : (playerQuest.progress ?? 0);
+    const target = playerQuest.amount ?? 1;
     const color = playerQuest.claimed ? "GREEN" : playerQuest.completed ? "YELLOW" : "WHITE";
     const content = `**${emoji} ${quest.name}**\n${makeProgressBar({ current, target, length: 10, color })}\n${quest.description}`;
 

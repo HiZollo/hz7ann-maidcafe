@@ -101,31 +101,40 @@ const SPECIAL_SKILLS = {
 
 const QUESTS = [
   {
-    id: 'stage_light',
+    id: 'stagelight',
     name: '點亮舞台',
     description: '有些舞台上的燈不小心被客人關掉了，店長需要你幫忙把燈全部打開',
+    minAmount: 1,
+    maxAmount: 3,
   },
   {
     id: 'perform',
     name: '舞蹈表演',
     description: '身為一個女僕，節奏感與反應速度是非常重要的，店長需要你表演一場精彩的舞蹈',
+    minAmount: 1,
+    maxAmount: 3,
   },
   {
     id: 'shake',
     name: '調配飲料',
     description: '女僕特調是咖啡廳中最經典的飲品，為了滿足客人的個人喜好，你必須幫這杯飲料注入客人想要的魔力值',
+    minAmount: 1,
+    maxAmount: 2,
   },
   {
     id: 'serve',
     name: '桌邊服務',
     description: '咖啡廳裡充滿了需要各種服務的客人們，你需要以最快的速度完成他們的需求',
+    minAmount: 3,
+    maxAmount: 5,
   },
   {
-    id: 'send_50_messages',
+    id: 'send_messages',
     name: '和大家聊天',
-    description: '活潑的女僕最受大家歡迎了，',
-    targetProgress: 50,
-    cooldownMs: 60e3
+    description: '活潑的女僕最受大家歡迎了，快在活動專區或聊天室與大家聊聊天吧',
+    minAmount: 30,
+    maxAmount: 50,
+    cooldownMs: 30e3
   }
 ]
 
