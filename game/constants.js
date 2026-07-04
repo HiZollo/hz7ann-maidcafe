@@ -116,6 +116,11 @@ const QUESTS = [
     description: '女僕特調是咖啡廳中最經典的飲品，為了滿足客人的個人喜好，你必須幫這杯飲料注入客人想要的魔力值',
   },
   {
+    id: 'serve',
+    name: '桌邊服務',
+    description: '咖啡廳裡充滿了需要各種服務的客人們，你需要以最快的速度完成他們的需求',
+  },
+  {
     id: 'send_50_messages',
     name: '和大家聊天',
     description: '活潑的女僕最受大家歡迎了，',
