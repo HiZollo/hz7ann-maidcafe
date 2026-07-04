@@ -2,7 +2,7 @@ const { ContainerBuilder } = require('discord.js')
 
 function wrapTextInContainer(str) {
   return new ContainerBuilder()
-    .setAccentColor(0xffaaaa)
+    .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay => 
       textDisplay.setContent(str)
     )
