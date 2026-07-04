@@ -51,12 +51,16 @@ for (const file of commandFiles) {
   }
 }
 
-const commandsData = JSON.stringify(commands)
-deploy(TOKEN, commandsData, GuildId)
+if (GuildId === DEV_GUILD_ID) {
+  deploy(TOKEN, JSON.stringify(commands.concat(devCommands)), GuildId)
+} else {
+  const commandsData = JSON.stringify(commands)
+  deploy(TOKEN, commandsData, GuildId)
 
-if (devCommands.length) {
-  const devCommandsData = JSON.stringify(devCommands)
-  deploy(TOKEN, devCommandsData, DEV_GUILD_ID)
+  if (devCommands.length) {
+    const devCommandsData = JSON.stringify(devCommands)
+    deploy(TOKEN, devCommandsData, DEV_GUILD_ID)
+  }
 }
 
 async function deploy(token, commandData, guild) {
