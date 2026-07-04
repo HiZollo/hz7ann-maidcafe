@@ -39,7 +39,7 @@ module.exports = {
       const fatigueConfirm = await fatigueCheck(interaction, purchaseResult.fatigueRisk.level, "購買此項商品", "購買");
       if (!fatigueConfirm) return;
 
-      apiPurchaseResult = await gm.controller.purchaseItem({ playerId: user.id, itemId });
+      apiPurchaseResult = await gm.controller.purchaseItem({ playerId: user.id, itemId, confirmFatigueRisk: true });
       if (!apiPurchaseResult.ok) {
         return await interaction.editReply({
           components: [getErrorContainer(apiPurchaseResult.error.message)],
