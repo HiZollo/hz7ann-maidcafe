@@ -67,8 +67,8 @@ async function getDashboard(gm, player) {
     )
     .addSeparatorComponents(separator => separator.setDivider(false).setSpacing(SeparatorSpacingSize.Small))
 
-  if (checkedIn) container.addTextDisplayComponents(textDisplay => textDisplay.setContent("歡迎回來 HiZollo 女僕街！\n\n你可以去完成今日店長交代的任務，為所在的咖啡廳貢獻更多人力值，也可以去逛街或建設自己的店家。"))
-  else container.addTextDisplayComponents(textDisplay => textDisplay.setContent("歡迎回來 HiZollo 女僕街！\n\n你可以選擇簽到，加入咖啡廳排班出勤，為今天的店家貢獻一點人力值，也可以去逛街或建設自己的店家。簽到後，你會收到店長指派的任務。"))
+  if (checkedIn) container.addTextDisplayComponents(textDisplay => textDisplay.setContent(`歡迎回來 HiZollo 女僕街！\n\n目前所屬店家：${player.shop.name}\n\n你可以去完成今日店長交代的任務，為所在的咖啡廳貢獻更多人力值，也可以去逛街或建設自己的店家。`))
+  else container.addTextDisplayComponents(textDisplay => textDisplay.setContent(`歡迎回來 HiZollo 女僕街！\n\n目前所屬店家：${player.shop.name}\n\n你可以選擇簽到，加入咖啡廳排班出勤，為今天的店家貢獻一點人力值，也可以去逛街或建設自己的店家。簽到後，你會收到店長指派的任務。`))
 
   container.addSeparatorComponents(separator => separator.setDivider(true))
     .addActionRowComponents(actionRow =>
