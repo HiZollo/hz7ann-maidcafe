@@ -76,20 +76,14 @@ module.exports = {
  * @param {CommandInteraction} interaction 
  */
 async function startGame(interaction, shopId) {
-  const round1Result = await startRound({ interaction, shopId, round: 1, length: 5, memorizeTimeS: 3, timeS: 11 });
+  const round1Result = await startRound({ interaction, shopId, round: 1, length: 5, memorizeTimeS: 3, timeS: 9 });
   if (round1Result !== "SUCCESS") return round1Result;
 
-  const round2Result = await startRound({ interaction, shopId, round: 2, length: 6, memorizeTimeS: 3, timeS: 10 });
+  const round2Result = await startRound({ interaction, shopId, round: 2, length: 6, memorizeTimeS: 3, timeS: 8 });
   if (round2Result !== "SUCCESS") return round2Result;
 
-  const round3Result = await startRound({ interaction, shopId, round: 3, length: 7, memorizeTimeS: 3, timeS: 9 });
-  if (round3Result !== "SUCCESS") return round3Result;
-
-  const round4Result = await startRound({ interaction, shopId, round: 4, length: 8, memorizeTimeS: 3, timeS: 8 });
-  if (round4Result !== "SUCCESS") return round4Result;
-
-  const round5Result = await startRound({ interaction, shopId, round: 5, length: 9, memorizeTimeS: 3, timeS: 7 });
-  return round5Result;
+  const round3Result = await startRound({ interaction, shopId, round: 3, length: 7, memorizeTimeS: 3, timeS: 7 });
+  return round3Result;
 }
 
 async function startRound({ interaction, shopId, round, length, memorizeTimeS, timeS }) {
