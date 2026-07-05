@@ -7,7 +7,6 @@ const { toDate } = require('../game/time')
 const { makeProgressBar } = require("../utils/makeProgressBar")
 
 const SPECIAL_PLAYERS = {
-  /*****
   '475958550699442176': {
     role: '地下偶像',
     player: {
@@ -21,20 +20,32 @@ const SPECIAL_PLAYERS = {
       shop: { name: '栞 𝐂𝐚𝐟𝐞&𝐁𝐚𝐫' }
     }
   },
-  '542962924897959938': {
-    role: '店長',
+  '561827583386451969': {
+    role: '地下偶像',
     player: {
-      id: '542962924897959938',
-      username: 'Zollo',
-      fatigue: 0.0,
+      id: '561827583386451969',
+      username: 'kyometori',
+      fatigue: 0,
       basePowerOffset: 0,
       questPowerOffset: 0,
       hospitalizedUntil: null,
-      hzcBalance: 13579487,
+      hzcBalance: 627430,
+      shop: { name: '栞 𝐂𝐚𝐟𝐞&𝐁𝐚𝐫' }
+    }
+  }, 
+  '542962924897959938': {
+    role: '工程師',
+    player: {
+      id: '542962924897959938',
+      username: 'Zollo',
+      fatigue: 99,
+      basePowerOffset: 0,
+      questPowerOffset: 0,
+      hospitalizedUntil: null,
+      hzcBalance: 9007199254740991,
       shop: { name: 'HiZollo 女僕咖啡館' }
     }
   }
-  /**/
 }
 
 const BOT_PLAYER = {
