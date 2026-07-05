@@ -5,6 +5,7 @@ const { commandMentions } = require('../utils/commandMentions')
 const { calculateRawPower, calculateActualPower } = require('../game/services/helpers')
 const { getTaipeiDateKey } = require('../game/time')
 const { makeProgressBar } = require("../utils/makeProgressBar")
+const Big = require('big.js')
 
 module.exports = {
   type: 'CHAT_INPUT',
@@ -64,8 +65,8 @@ module.exports = {
         ? 1
         : Math.max(0, 1 - now.fatigue / 100)
       const actualPower = calculateActualPower(rawPower, fatigueFactor)
-      return acc + actualPower
-    }, 0)
+      return acc.plus(actualPower)
+    }, new Big(0)).toNumber()
 
     let playerText = `在店女僕數量：${cafe.players.length} 人\n` +
       `出勤女僕數量：${checkedInPlayers.length} 人\n` +
