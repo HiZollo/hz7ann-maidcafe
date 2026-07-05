@@ -94,7 +94,7 @@ async function startRound({ interaction, shopId, round, length, memorizeTimeS, t
   for (let i = 0; i < length; i++) {
     const n = sequence[i];
     const content = `
-## 第 ${round}/5 輪
+## 第 ${round}/3 輪
 接下來會依序出現客人需要的服務，你需要記得桌次順序並依序點擊按鈕完成服務：
 - 服務 ${i+1}/${length}：${tasks[i].replace("^", `${n} 桌`).replace("%", ` ${n} 桌`).replace("$", ` ${n} 桌`)}
 `;
@@ -109,7 +109,7 @@ async function startRound({ interaction, shopId, round, length, memorizeTimeS, t
 
   expireTimestamp = ~~(Date.now() / 1000) + timeS;
   await interaction.editReply({
-    components: [getGameContainer(`## 第 ${round}/5 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`, shopId)],
+    components: [getGameContainer(`## 第 ${round}/3 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`, shopId)],
     flags: MessageFlags.IsComponentsV2
   });
 
@@ -127,7 +127,7 @@ async function startRound({ interaction, shopId, round, length, memorizeTimeS, t
     if (response !== sequence[i]) return "ORDER";
 
     const expireTimestamp = ~~(Date.now() / 1000) + timeS;
-    const content = `## 第 ${round}/5 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`;
+    const content = `## 第 ${round}/3 輪\n請開始依序完成客人所需的服務\n剩餘時間：<t:${expireTimestamp}:R>`;
     await message.edit({
       components: [getGameContainer(content, shopId)],
       flags: MessageFlags.IsComponentsV2
