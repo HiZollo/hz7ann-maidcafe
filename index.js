@@ -50,10 +50,12 @@ client.on('clientReady', async () => {
   console.log(`${client.user.tag} 已登入！`)
 })
 
+const allowedChannels = ["572733182412193794", "784971366675775539", "1244596817174462564"];
+
 client.on('messageCreate', async message => {
   if (message.author.bot) return;
-  if (!["572733182412193794", "784971366675775539", "1244596817174462564"].includes(message.channel.id)) return;
-
+  if (!allowedChannels.includes(message.channel.id) && !allowedChannels.includes(message.channel.parentId)) return;
+  
   client.gm.progressQuest({ playerId: message.author.id, questId: "send_messages" });
   
   const matchingChant = Object.entries(CHANT_LIST).find(([k, v]) => v.chants.includes(message.content));
