@@ -1,7 +1,7 @@
 const { DEFAULT_SHOPS, GAME_CONSTANTS, REWARD_POOL_TYPES, SPECIAL_SKILL_IDS, SPECIAL_SKILLS } = require('../constants')
 const { toDate } = require('../time')
 const { ValidationError } = require('../errors')
-const { assertEnoughBalance, assertIntegerAmount, assertNotHospitalized, getPlayerOrThrow, getShopOrThrow } = require('./helpers')
+const { assertEnoughBalance, assertPositiveIntegerAmount, assertNotHospitalized, getPlayerOrThrow, getShopOrThrow } = require('./helpers')
 
 class ShopService {
   constructor(db, options = {}) {
@@ -70,7 +70,7 @@ class ShopService {
       })
     }
 
-    assertIntegerAmount(input.amount)
+    assertPositiveIntegerAmount(input.amount)
 
     return this.db.$transaction(async transaction => {
       const player = await getPlayerOrThrow(transaction, input.playerId, {
@@ -119,7 +119,7 @@ class ShopService {
       })
     }
 
-    assertIntegerAmount(input.amount)
+    assertPositiveIntegerAmount(input.amount)
 
     return this.db.$transaction(async transaction => {
       const player = await getPlayerOrThrow(transaction, input.playerId, {

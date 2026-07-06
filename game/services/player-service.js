@@ -6,6 +6,7 @@ const { getTaipeiDateKey, getPreviousTaipeiDateKey, toDate } = require('../time'
 const {
   assertEnoughBalance,
   assertIntegerAmount,
+  assertPositiveIntegerAmount,
   assertNotHospitalized,
   assertNoPendingSettlement,
   buildFatigueRisk,
@@ -93,6 +94,36 @@ class PlayerService {
       include: { shop: true },
       orderBy: { id: 'asc' }
     })
+  }
+
+  async setBalance(input) {
+    assertIntegerAmount(input.amount);
+
+    const player = await getPlayerOrThrow(this.db, input.playerId);
+    const newPlayer = await this.db.$transaction(async transaction => {
+      return await transaction.player.update({
+        where: { id: input.playerId },
+        data: {
+          hzcBalance: input.amount,
+        }
+      })
+    });
+    return newPlayer;
+  }
+
+  async addBalance(input) {
+    assertIntegerAmount(input.amount);
+
+    const player = await getPlayerOrThrow(this.db, input.playerId);    
+    const newPlayer = await this.db.$transaction(async transaction => {
+      return await transaction.player.update({
+        where: { id: input.playerId },
+        data: {
+          hzcBalance: player.hzcBalance + input.amount,
+        }
+      })
+    });
+    return newPlayer;
   }
 
   async getDailyState(playerId, options = {}) {
@@ -371,7 +402,7 @@ class PlayerService {
     if (config.transferBanned) {
       throw new ValidationError('GM 目前禁止轉生。')
     }
-    assertIntegerAmount(GAME_CONSTANTS.transferCost, 'transferCost')
+    assertPositiveIntegerAmount(GAME_CONSTANTS.transferCost, 'transferCost')
 
     return this.db.$transaction(async transaction => {
       const player = await getPlayerOrThrow(transaction, input.playerId)

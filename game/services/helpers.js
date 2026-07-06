@@ -10,11 +10,14 @@ function assertPositiveAmount(amount, label = 'amount') {
 }
 
 function assertIntegerAmount(amount, label = 'amount') {
-  assertPositiveAmount(amount, label)
-
   if (!Number.isInteger(amount)) {
     throw new ValidationError(`${label} 必須是整數 HZC。`, { [label]: amount })
   }
+}
+
+function assertPositiveIntegerAmount(amount, label = 'amount') {
+  assertIntegerAmount(amount, label)
+  assertPositiveAmount(amount, label)
 }
 
 function assertEnoughBalance(player, amount) {
@@ -137,6 +140,7 @@ function fatigueConfirmationResponse(fatigueRisk) {
 module.exports = {
   assertEnoughBalance,
   assertIntegerAmount,
+  assertPositiveIntegerAmount,
   assertNotHospitalized,
   assertPositiveAmount,
   assertNoPendingSettlement, 

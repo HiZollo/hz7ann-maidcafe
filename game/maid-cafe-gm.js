@@ -55,6 +55,14 @@ class MaidCafeGM {
   listPlayers() {
     return this.players.listPlayers()
   }
+  
+  setPlayerBalance(input) {
+    return this.players.setBalance(input);
+  }
+  
+  addPlayerBalance(input) {
+    return this.players.addBalance(input);
+  }
 
   getDailyState(playerId, options) {
     return this.players.getDailyState(playerId, options)
