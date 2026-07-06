@@ -101,7 +101,11 @@ module.exports = {
         textDisplay.setContent(`## 店鋪資訊：${cafe.name}`)
       )
       .addTextDisplayComponents(textDisplay =>
-        textDisplay.setContent(playerText)
+        textDisplay.setContent(`### 基本資訊`)
+      )
+      .addSectionComponents(section => section
+        .addTextDisplayComponents(textDisplay => textDisplay.setContent(playerText))
+        .setButtonAccessory(button => button.setCustomId(`game_cafe-maids_${cafe.id}`).setStyle(ButtonStyle.Secondary).setLabel("查看成員"))
       )
       .addTextDisplayComponents(textDisplay =>
         textDisplay.setContent(`### 屬性加成`)
