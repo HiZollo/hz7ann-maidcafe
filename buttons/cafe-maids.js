@@ -5,7 +5,7 @@ const { commandMentions } = require('../utils/commandMentions')
 const { calculateRawPower, calculateActualPower } = require('../game/services/helpers')
 const { getTaipeiDateKey } = require('../game/time')
 const { makeProgressBar } = require("../utils/makeProgressBar")
-const Big = require('big.js')
+const { postSpacing } = require('../utils/spacing')
 
 module.exports = {
   name: 'cafe-maids',
@@ -62,14 +62,14 @@ module.exports = {
     });
 
     const content = cleanPlayers.map(({ id, hzcBalance, checkedIn, power }, i) => {
-      const checkedInText = checkedIn ? ":green_circle: 已簽到" : ":white_circle: 未簽到";
+      const checkedInText = checkedIn ? "🟢 已簽到" : "⚪ 未簽到";
       return `${i}. ${checkedInText}｜<@${id}>｜${power} 人力值｜${hzcBalance} HZC`;
     }).join("\n");
 
     const maidListContainer = new ContainerBuilder()
       .setAccentColor(0xffb6c1)
       .addTextDisplayComponents(textDisplay =>
-        textDisplay.setContent(`## ${apiCafe.data.name} 的女僕清單`)
+        textDisplay.setContent(`## ${postSpacing(apiCafe.data.name)}的女僕清單`)
       )
       .addTextDisplayComponents(textDisplay => 
         textDisplay.setContent(content || '目前該店沒有女僕')
