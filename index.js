@@ -14,7 +14,7 @@ const client = new Client({
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.MessageContent
   ],
-  allowedMentions: { parse: ['users'] }
+  allowedMentions: { parse: [] }
 })
 
 const adapter = new PrismaBetterSqlite3({

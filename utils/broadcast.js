@@ -17,11 +17,13 @@ module.exports = {
   hospitalizedBill(api_settlement_data) {
     return api_settlement_data.players.filter(player => player.hospitalized)
       .map(player => {
-        console.log(player)
         const playerBalance = player.balanceBefore + player.balanceDelta
         return webhook.send({
           content: `<@${player.playerId}> 忽然暈倒在工作場所，被同事發現後叫救護車送急診。原來是因為連續工作過多而過勞，需住院三天恢復。住院期間無法進行工作，且需支付以下急診帳單。\n\n${playerBalance < 0 ? `雖然你的存款餘額不足，但醫療資源可不是免費的，所以等你三天後出院，會需要支付 ${-playerBalance} HZC 的欠款。別擔心，我們會自動挪用你的薪水來還清欠款，無需支付任何利息與手續費。` : ''}`,
-          embeds: [buildHospitalizedBill(player)]
+          embeds: [buildHospitalizedBill(player)],
+          allowMentions: {
+            parse: ['users']
+          }
         })
       })
 
