@@ -72,7 +72,7 @@ module.exports = {
         textDisplay.setContent(`## ${apiCafe.data.name} 的女僕清單`)
       )
       .addTextDisplayComponents(textDisplay => 
-        textDisplay.setContent(content)
+        textDisplay.setContent(content || '目前該店沒有女僕')
       );
 
     interaction.editReply({
