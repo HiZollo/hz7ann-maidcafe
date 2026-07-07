@@ -21,16 +21,18 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.deferred) await interaction.deferReply()
     const apiPlayer = await interaction.client.gm.controller.getPlayer(interaction.user.id)
+    const player = apiPlayer.ok ? apiPlayer.data : null
 
-    if (!apiPlayer.ok) {
+    const selectedCafeId = interaction.options?.getInteger?.('咖啡廳名稱')
+
+    if (!apiPlayer.ok && !selectedCafeId) {
       return interaction.editReply({
         components: [getErrorContainer(`你尚未註冊，請使用 ${commandMentions.welcome} 來成為 HiZollo 女僕街的一員！`)],
         flags: MessageFlags.IsComponentsV2
       })
-    } 
+    }
 
-    const player = apiPlayer.data
-    const cafeId = interaction.options?.getInteger?.('咖啡廳名稱') ?? player.shopId
+    const cafeId = selectedCafeId ?? player.shopId
 
     const currentDateKey = getTaipeiDateKey()
     const apiCafe = await interaction.client.gm.controller.getShop(cafeId, {
@@ -56,7 +58,7 @@ module.exports = {
       })
     }
 
-    cafe = apiCafe.data
+    const cafe = apiCafe.data
 
     const checkedInPlayers = cafe.players.filter(player => player.dailyStates?.[0]?.checkedIn)
     const totalActualPower = checkedInPlayers.reduce((acc, now) => {
@@ -93,7 +95,6 @@ module.exports = {
       `訂製新制服：\n${makeProgressBar({ current: cafe.uniformSkillPool, target: 10000 })}\n\n` +
       `狀態：\n${activeSkillText}`
 
-    const allowTransfer = !(await interaction.client.gm.getConfig()).transferBanned && player.shopId !== cafeId && !(await interaction.client.gm.isPlayerCheckedIn(player))
 
     const cafeDataContainer = new ContainerBuilder()
       .setAccentColor(0xffb6c1)
@@ -119,27 +120,31 @@ module.exports = {
       .addTextDisplayComponents(textDisplay =>
         textDisplay.setContent(skillProgressText)
       )
-      .addSeparatorComponents(separator => separator)
-      .addActionRowComponents(actionRow =>
-        actionRow.setComponents(
-          new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_attraction`).setLabel('提升店鋪吸引力').setStyle(ButtonStyle.Success),
-          new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_utility`).setLabel('提升員工利用率').setStyle(ButtonStyle.Success)
+
+    if (apiPlayer.ok) {
+      const allowTransfer = !(await interaction.client.gm.getConfig()).transferBanned && player.shopId !== cafeId && !(await interaction.client.gm.isPlayerCheckedIn(player))
+      cafeDataContainer
+        .addSeparatorComponents(separator => separator)
+        .addActionRowComponents(actionRow =>
+          actionRow.setComponents(
+            new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_attraction`).setLabel('提升店鋪吸引力').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`game_pool_upgrade-cafe_${cafeId}_utility`).setLabel('提升員工利用率').setStyle(ButtonStyle.Success)
+          )
         )
-      )
-      .addActionRowComponents(actionRow =>
-        actionRow.setComponents(
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_event`).setLabel('新活動').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newMenu`).setLabel('新菜單').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
-          new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newUniform`).setLabel('新制服').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
-          new ButtonBuilder().setCustomId(`game_transfer_${cafeId}`).setLabel('轉生至此店').setStyle(ButtonStyle.Danger).setDisabled(!allowTransfer)
+        .addActionRowComponents(actionRow =>
+          actionRow.setComponents(
+            new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_event`).setLabel('新活動').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
+            new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newMenu`).setLabel('新菜單').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
+            new ButtonBuilder().setCustomId(`game_pool_event-fund_${cafeId}_newUniform`).setLabel('新制服').setStyle(ButtonStyle.Primary).setDisabled(cafe.activeSpecialSkill !== 'NONE'),
+            new ButtonBuilder().setCustomId(`game_transfer_${cafeId}`).setLabel('轉生至此店').setStyle(ButtonStyle.Danger).setDisabled(!allowTransfer)
+          )
         )
-      )
+    }
 
     interaction.editReply({
       components: [cafeDataContainer],
       flags: MessageFlags.IsComponentsV2
     })
-
 
   }
 }
