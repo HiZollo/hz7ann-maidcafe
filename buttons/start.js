@@ -61,7 +61,7 @@ async function getDashboard(gm, player) {
       new ButtonBuilder().setCustomId("game_checkin").setLabel("簽到排班").setStyle(ButtonStyle.Success)
 
   const container = new ContainerBuilder()
-    .setAccentColor(0xffaaaa)
+    .setAccentColor(0xffb6c1)
     .addTextDisplayComponents(textDisplay => 
       textDisplay.setContent("## 個人中心")
     )
