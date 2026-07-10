@@ -352,6 +352,7 @@ class PlayerService {
     const assignment = dailyState.quests.find(quest => quest.questId === input.questId)
     if (!getQuest(input.questId)) throw new ValidationError('任務 ID 不存在', { questId: input.questId })
     if (!assignment) throw new ValidationError('這份任務不在你今日的配發清單中', { questId: input.questId })
+    if (!assignment.completed) throw new ValidationError('你尚未完成這項任務', { questId: input.questId })
     if (assignment.claimed) throw new ValidationError('你已經領取這項任務的獎勵了', { questId: input.questId })
 
     const questPower = new Big(GAME_CONSTANTS.baseQuestPower).plus(player.questPowerOffset)
