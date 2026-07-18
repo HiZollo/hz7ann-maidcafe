@@ -12,6 +12,10 @@ module.exports = {
     description: '顯示 HiZollo 女僕街中的女僕資產排行'
   }, {
     type: 'SUB_COMMAND',
+    name: 'fatigue',
+    description: '顯示 HiZollo 女僕街中的女僕疲勞排行'
+  }, {
+    type: 'SUB_COMMAND',
     name: 'cafe',
     description: '顯示 HiZollo 女僕街中的咖啡廳單日營業額排行'
   }],
@@ -58,6 +62,54 @@ module.exports = {
             leaderboard.addSeparatorComponents(separator => separator.setDivider(false))
               .addTextDisplayComponents(textDisplay =>
                 textDisplay.setContent(`\`${playerRank}.\` <@${interaction.user.id}>｜${queryingPlayer.hzcBalance} HZC｜${queryingPlayer.shop.name}`)
+              )
+          }
+        }
+
+        return interaction.editReply({
+          components: [leaderboard],
+          flags: MessageFlags.IsComponentsV2
+        })
+      }
+
+      if (type === 'fatigue') {
+        const topMaids = await interaction.client.gm.db.player.findMany({
+          orderBy: { fatigue: 'desc' },
+          take: 10,
+          include: { shop: true }
+        })
+
+        const leaderboard = wrapTextInContainer('# HiZollo 女僕街疲勞排行榜')
+          .addTextDisplayComponents(textDisplay => textDisplay.setContent('這是 HiZollo 女僕街閃閃發亮的背後，認真工作的女僕累積的疲勞列表。\n榜單上的女僕可能要注意喔：累積的疲勞是會嚴重降低隔天的服務品質與工作效率的！再優秀的女僕也需要休息，在努力工作的同時照顧好自己，才能隨時以最完美的笑容迎接主人與大小姐的到來。'))
+          .addSeparatorComponents(separator => separator.setDivider(false))
+
+        if (topMaids.length === 0) {
+          leaderboard.addTextDisplayComponents(textDisplay => textDisplay.setContent('目前女僕街尚無任何女僕登記。'))
+          return interaction.editReply({
+            components: [leaderboard],
+            flags: MessageFlags.IsComponentsV2
+          })
+        }
+
+        let description = topMaids.map((maid, index) => {
+          const rank = `${index + 1}`.padStart(2, ' ')
+          return `\`${rank}.\` <@${maid.id}>｜${maid.fatigue} ｜${maid.shop.name}`;
+        }).join('\n')
+
+        leaderboard.addTextDisplayComponents(textDisplay => textDisplay.setContent(description))
+
+        const apiResponse = await interaction.client.gm.controller.getPlayer(interaction.user.id)
+
+        if (apiResponse.ok) {
+          const queryingPlayer = apiResponse.data
+          if (!topMaids.some(maid => maid.id === queryingPlayer.id)) {
+            const higherFatigueCount = await interaction.client.gm.db.player.count({
+              where: { fatigue: { gt: queryingPlayer.fatigue } }
+            })
+            const playerRank = higherFatigueCount + 1
+            leaderboard.addSeparatorComponents(separator => separator.setDivider(false))
+              .addTextDisplayComponents(textDisplay =>
+                textDisplay.setContent(`\`${playerRank}.\` <@${interaction.user.id}>｜${queryingPlayer.fatigue} ｜${queryingPlayer.shop.name}`)
               )
           }
         }
