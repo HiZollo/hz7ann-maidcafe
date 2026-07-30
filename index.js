@@ -4,6 +4,7 @@ const { PrismaClient } = require('./generated/prisma/client.js')
 const { PrismaBetterSqlite3 } = require('@prisma/adapter-better-sqlite3')
 const { MaidCafeGM } = require('./game/maid-cafe-gm.js')
 const { initSettlementCron } = require('./utils/settlement-cron')
+const { setEventActivity } = require('./utils/presence')
 const { CHANT_LIST } = require('./game/constants.js')
 require('dotenv').config()
 
@@ -47,6 +48,7 @@ loadCommands(client.commands)
 client.on('clientReady', async () => {
   await client.gm.initializeGame()
   client.settlementCron = initSettlementCron(client)
+  setEventActivity(client)
   console.log(`${client.user.tag} 已登入！`)
 })
 

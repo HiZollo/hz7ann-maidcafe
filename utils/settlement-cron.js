@@ -2,9 +2,10 @@ const { Cron } = require('croner')
 const util = require('node:util')
 const { GAME_CONSTANTS } = require('../game/constants')
 const { getPreviousTaipeiDateKey } = require('../game/time')
+const { setEventActivity } = require('./presence')
 
 function dirError(input) {
-  return console.error(util.inspect(JSON.parse(r), {
+  return console.error(util.inspect(input, {
     depth: null, 
     color: true,
     compact: false
@@ -29,9 +30,11 @@ function initSettlementCron(client) {
       client.broadcast.settlement(apiResponse.data)
       client.broadcast.hospitalizedBill(apiResponse.data)
 
+      setEventActivity(client)
+
     } catch (error) {
       console.error('[Cron] Error during settlement')
-      dirError(error)
+      console.error(error)
     }
   })
 }
